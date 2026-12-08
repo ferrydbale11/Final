@@ -1,0 +1,2679 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F1413" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Keuangan" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Keuangan &amp; Pinjaman — Dashboard Pantauan &amp; Simulasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "system-ui", "-apple-system", "sans-serif"]
+          },
+          colors: {
+            obsidian: "#0F1413",
+            surface: "#161E1C",
+            surfaceAlt: "#1D2724",
+            sage: "#569E86",
+            sageDeep: "#3A7562",
+            champagne: "#D6C39E",
+            slateBlue: "#6C8EA4",
+            coral: "#C96A5B",
+            amberSoft: "#C89B54"
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background-color: #0F1413;
+      color: #E7ECEA;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      -webkit-text-size-adjust: 100%;
+    }
+    .panel-card {
+      background: linear-gradient(165deg, rgba(25, 34, 31, 0.96) 0%, rgba(18, 25, 23, 0.98) 100%);
+      border: 1px solid rgba(214, 195, 158, 0.14);
+      box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.65);
+    }
+    .hero-card {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(86, 158, 134, 0.18), transparent 48%),
+        radial-gradient(circle at 15% 85%, rgba(214, 195, 158, 0.10), transparent 50%),
+        linear-gradient(150deg, #1A2421 0%, #131B19 65%, #101615 100%);
+      border: 1px solid rgba(214, 195, 158, 0.22);
+      box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.72);
+    }
+    .mini-card {
+      background: rgba(15, 21, 19, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .scroll-slim::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .scroll-slim::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 999px;
+    }
+    .scroll-slim::-webkit-scrollbar-thumb {
+      background: rgba(214, 195, 158, 0.25);
+      border-radius: 999px;
+    }
+    .tab-pill-active {
+      background: linear-gradient(135deg, rgba(86, 158, 134, 0.28), rgba(58, 117, 98, 0.22));
+      border-color: rgba(86, 158, 134, 0.55);
+      color: #F2F6F4;
+    }
+    .tab-pill-idle {
+      background: rgba(22, 30, 28, 0.82);
+      border-color: rgba(255, 255, 255, 0.08);
+      color: #9AA7A2;
+    }
+    button {
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="pb-20 selection:bg-sage/30 selection:text-white">
+  <!-- Toast Notifikasi -->
+  <div id="toast-box" class="fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none hidden">
+    <div id="toast-inner" class="panel-card rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5 text-xs border border-champagne/30">
+      <span id="toast-dot" class="w-2 h-2 rounded-full bg-sage shrink-0"></span>
+      <div class="min-w-0 flex-1">
+        <p id="toast-title" class="font-semibold text-white truncate"></p>
+        <p id="toast-msg" class="text-[11px] text-slate-300 line-clamp-2"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-md mx-auto px-3.5 pt-3 space-y-2.5">
+    <!-- Header Utama -->
+    <header class="space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-sage/15 border border-sage/35 flex items-center justify-center text-sage shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-sm font-bold tracking-tight text-white truncate">Keuangan &amp; Pinjaman</h1>
+              <span id="sim-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-champagne/15 text-champagne border border-champagne/30 shrink-0">Simulasi Aktif</span>
+            </div>
+            <p id="header-sub" class="text-[11px] text-slate-400 truncate">Keuangan_Pintasan_v4 &bull; Pjmn fix</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btn-eye" title="Sembunyikan atau Tampilkan Nominal" aria-label="Sembunyikan atau Tampilkan Nominal"
+            class="p-2 rounded-xl bg-surface border border-white/10 text-slate-300 hover:text-white transition">
+            <svg id="icon-eye" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+
+          <button type="button" id="btn-sync-config" title="Atur URL Google Sheet / Apps Script" aria-label="Atur URL Google Sheet"
+            class="p-2 rounded-xl bg-surface border border-white/10 text-champagne hover:text-white transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+          </button>
+
+          <button type="button" id="btn-reset-sync" title="Reset Simulasi atau Sinkronkan Sheet"
+            class="px-2.5 py-2 rounded-xl bg-surface border border-white/10 text-slate-200 hover:text-champagne text-[11px] font-semibold flex items-center gap-1 transition">
+            <svg id="icon-refresh" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span id="btn-reset-label">Reset Sim</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 px-1 text-[10px] text-slate-400">
+        <span id="sync-status-text" class="truncate">Pengeluaran Read-Only &bull; Pinjaman Interaktif</span>
+        <button type="button" id="btn-open-source-link" class="text-champagne hover:underline font-semibold shrink-0">
+          Atur Sumber Sheet
+        </button>
+      </div>
+    </header>
+
+    <!-- Switcher Utama: Sisa Pribadi vs Kas Pinjaman -->
+    <section class="grid grid-cols-2 gap-2" aria-label="Pilihan Sumber Kas">
+      <button type="button" id="pill-personal"
+        class="tab-pill-active rounded-2xl p-2.5 text-left border transition">
+        <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider opacity-90">
+          <span>Sisa Pribadi</span>
+          <span class="px-1.5 py-0.5 rounded bg-black/30 text-[9px] text-sage">v4 &bull; Pantau</span>
+        </div>
+        <p id="pill-personal-val" class="text-sm font-extrabold text-sage mt-0.5 tabular-nums">Rp 1.263.000</p>
+        <p id="pill-personal-sub" class="text-[10px] text-slate-300/80 truncate">Anggaran Rp 4.000.000</p>
+      </button>
+
+      <button type="button" id="pill-loan"
+        class="tab-pill-idle rounded-2xl p-2.5 text-left border transition">
+        <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider opacity-90">
+          <span>Kas Pinjaman</span>
+          <span class="px-1.5 py-0.5 rounded bg-black/30 text-[9px] text-champagne">Pjmn fix</span>
+        </div>
+        <p id="pill-loan-val" class="text-sm font-extrabold text-champagne mt-0.5 tabular-nums">Rp 496.000</p>
+        <p id="pill-loan-sub" class="text-[10px] text-slate-400 truncate">Piutang Rp 7.224.000</p>
+      </button>
+    </section>
+
+    <!-- Inline Drawer untuk Menu Bawah, Form Simulasi & Konfigurasi -->
+    <section id="inline-drawer" class="hidden panel-card rounded-2xl p-3 space-y-2.5 border border-champagne/30">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-champagne shrink-0"></span>
+          <h2 id="drawer-title" class="text-xs font-bold text-white truncate">Panel Pantauan</h2>
+        </div>
+        <button type="button" id="btn-close-drawer" aria-label="Tutup Panel" class="p-1.5 rounded-lg bg-white/10 text-slate-200 hover:text-white shrink-0">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="drawer-body" class="text-xs space-y-2"></div>
+    </section>
+
+    <!-- ==================== VIEW 1: SISA PRIBADI (100% READ-ONLY) ==================== -->
+    <section id="view-personal" class="space-y-2.5" aria-label="Dompet Pribadi Keuangan_Pintasan_v4">
+      <div class="hero-card rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-sage font-bold">Sisa Dana Tersedia &bull; Keuangan_Pintasan_v4</p>
+            <p id="p-remaining-hero" class="text-2xl font-extrabold text-white tracking-tight mt-0.5 tabular-nums">Rp 1.263.000</p>
+            <p id="p-spent-label" class="text-[10px] text-slate-400 mt-0.5 tabular-nums">Terpakai: Rp 2.737.000 dari Rp 4.000.000</p>
+          </div>
+          <span id="p-period-badge" class="px-2 py-1 rounded-xl bg-black/35 border border-white/10 text-[10px] font-medium text-champagne shrink-0">
+            05 Des 2026 – 04 Jan 2027
+          </span>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-[10px] text-slate-300 tabular-nums">
+            <span id="p-rem-pct-label" class="text-sage font-semibold">Sisa: 31.6%</span>
+            <span id="p-budget-label" class="text-slate-400">Anggaran: Rp 4.000.000</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-black/45 overflow-hidden">
+            <div id="p-progress-bar" class="h-full rounded-full bg-gradient-to-r from-sageDeep to-sage transition-all duration-300" style="width: 31.6%"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 pt-0.5 text-center tabular-nums">
+          <div class="mini-card rounded-xl p-2 border border-sage/30">
+            <p class="text-[9px] text-sage font-semibold">Sisa Anggaran</p>
+            <p id="p-net-mini" class="text-[11px] font-extrabold text-white mt-0.5">Rp 1.263.000</p>
+          </div>
+          <div class="mini-card rounded-xl p-2">
+            <p class="text-[9px] text-slate-400">Dana Awal</p>
+            <p id="p-avail-mini" class="text-[11px] font-semibold text-slate-300 mt-0.5">Rp 4.000.000</p>
+          </div>
+          <div class="mini-card rounded-xl p-2">
+            <p class="text-[9px] text-slate-400">Terpakai</p>
+            <p id="p-other-mini" class="text-[11px] font-semibold text-slate-400 mt-0.5">Rp 2.737.000</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card rounded-2xl p-3">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div>
+            <h2 class="text-xs font-bold text-white">Sisa 12 Kategori Anggaran</h2>
+            <p class="text-[10px] text-slate-400">Sisa menonjol &bull; terpakai sekunder (Read-Only)</p>
+          </div>
+          <span id="p-top-cat" class="text-[10px] font-semibold text-champagne truncate">Sisa terbesar: Tabungan</span>
+        </div>
+
+        <div class="grid grid-cols-12 gap-2.5 items-center">
+          <div id="p-donut-svg-wrap" class="col-span-4 h-28 flex items-center justify-center"></div>
+          <div id="p-category-list" class="col-span-8 max-h-40 overflow-y-auto scroll-slim pr-1 space-y-1.5"></div>
+        </div>
+      </div>
+
+      <div class="panel-card rounded-2xl p-3">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-1.5">
+            <h2 class="text-xs font-bold text-white">Riwayat Transaksi</h2>
+            <span class="px-1.5 py-0.5 rounded bg-sage/15 text-sage text-[9px] font-semibold">Terbaru di atas</span>
+          </div>
+          <span id="p-tx-count" class="text-[10px] text-slate-400 tabular-nums truncate">30/11/2026</span>
+        </div>
+        <div id="p-recent-tx" class="max-h-44 overflow-y-auto scroll-slim pr-1 divide-y divide-white/5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: KAS PINJAMAN (SIMULASI INTERAKTIF) ==================== -->
+    <section id="view-loan" class="hidden space-y-2.5" aria-label="Kas Perputaran Pinjaman Pjmn fix">
+      <!-- Kartu Hero Kas Pinjaman & SeaBank -->
+      <div class="hero-card rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-champagne font-bold">Kas di Tangan (SeaBank) &bull; Pjmn fix</p>
+            <p id="l-cash-hero" class="text-2xl font-extrabold text-champagne tracking-tight mt-0.5 tabular-nums">Rp 496.000</p>
+            <p class="text-[10px] text-slate-400 mt-0.5 tabular-nums">Terhubung SeaBank &bull; Mode simulasi aktif</p>
+          </div>
+          <button type="button" id="btn-open-wallet-sim" class="px-2.5 py-1.5 rounded-xl bg-champagne/15 hover:bg-champagne/25 border border-champagne/35 text-[10px] font-bold text-champagne shrink-0 transition">
+            4 Dompet &#8599;
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 text-center tabular-nums">
+          <div class="mini-card rounded-xl p-2 border border-sage/25">
+            <p class="text-[9px] text-sage font-semibold">Sisa Piutang</p>
+            <p id="l-receivable-mini" class="text-[11px] font-extrabold text-white mt-0.5">Rp 7.224.000</p>
+          </div>
+          <div class="mini-card rounded-xl p-2">
+            <p class="text-[9px] text-slate-400">Sisa Pinjol</p>
+            <p id="l-payable-mini" class="text-[11px] font-semibold text-coral mt-0.5">Rp 5.727.999</p>
+          </div>
+          <div class="mini-card rounded-xl p-2">
+            <p class="text-[9px] text-slate-400">Kas Bisa Diputar</p>
+            <p id="l-free-mini" class="text-[11px] font-semibold text-coral mt-0.5">-Rp 5.231.999</p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 text-[10px] text-slate-300 bg-black/25 rounded-xl px-2.5 py-1.5 border border-white/5 tabular-nums">
+          <span>Cicilan/bln: <strong id="l-monthly-inst" class="text-white">Rp 1.909.333</strong></span>
+          <span>Dana Kesenangan: <strong id="l-profit" class="text-sage">Rp 842.001</strong></span>
+        </div>
+      </div>
+
+      <!-- Sisa Tagihan Member Aktif (+ Tambah Member 12% & Bayar/Cicil) -->
+      <div class="panel-card rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h2 class="text-xs font-bold text-white">Sisa Tagihan Member Aktif</h2>
+              <span id="l-active-count" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-champagne/15 text-champagne tabular-nums shrink-0">7 aktif</span>
+            </div>
+            <p class="text-[10px] text-slate-400">Bunga otomatis 12% &bull; Lunas otomatis hilang</p>
+          </div>
+          <button type="button" id="btn-add-member-open" class="px-2.5 py-1.5 rounded-xl bg-sageDeep hover:bg-sage text-white font-bold text-[10px] shrink-0 transition">
+            + Member (12%)
+          </button>
+        </div>
+        <div id="l-member-list" class="max-h-56 overflow-y-auto scroll-slim pr-1 space-y-1.5"></div>
+      </div>
+
+      <!-- Jadwal Cicilan Pinjol (3 Bulan) -->
+      <div class="panel-card rounded-2xl p-3 space-y-2 border border-coral/25">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h2 class="text-xs font-bold text-white">Jadwal Cicilan Pinjol (3 Bulan)</h2>
+              <span id="l-pinjol-count" class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-coral/15 text-coral tabular-nums">6 kontrak</span>
+            </div>
+            <p class="text-[10px] text-slate-400">Bayar 1x cicilan / tambah pinjol baru</p>
+          </div>
+          <button type="button" id="btn-add-pinjol-open" class="px-2.5 py-1.5 rounded-xl bg-coral/20 hover:bg-coral/30 border border-coral/40 text-coral font-bold text-[10px] shrink-0 transition">
+            + Tambah Pinjol
+          </button>
+        </div>
+        <div id="l-pinjol-list" class="max-h-48 overflow-y-auto scroll-slim pr-1 space-y-1.5"></div>
+      </div>
+
+      <!-- Perputaran Bulanan (Proyeksi Otomatis) -->
+      <div class="panel-card rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-bold text-white">Perputaran Bulanan (Nov 2026 – Okt 2027)</h2>
+            <p class="text-[10px] text-slate-400">Otomatis hitung ulang sesuai simulasi</p>
+          </div>
+          <span id="l-proj-badge" class="text-[10px] font-semibold text-sage shrink-0">Des 26: Aman</span>
+        </div>
+        <div id="l-spark-svg-wrap" class="w-full h-20 rounded-xl bg-black/25 border border-white/5 px-1.5 py-1 flex items-center justify-center"></div>
+        <div id="l-proj-table" class="max-h-36 overflow-y-auto scroll-slim pr-1 divide-y divide-white/5 text-[10px] tabular-nums"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation (4 Menu Utama) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#121917]/95 backdrop-blur-md border-t border-white/10" aria-label="Menu Pantauan">
+    <div class="max-w-md mx-auto px-2 py-1.5 grid grid-cols-4 gap-1">
+      <button type="button" data-menu="sisa-kategori"
+        class="nav-special-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 transition">
+        <svg class="w-4 h-4 text-sage mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+          <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+          <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">Sisa Pos</span>
+      </button>
+
+      <button type="button" data-menu="due-radar"
+        class="nav-special-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 transition relative">
+        <span id="nav-due-badge" class="absolute top-1 right-4 px-1 min-w-[14px] h-3.5 rounded-full bg-champagne text-obsidian text-[9px] font-extrabold flex items-center justify-center">7</span>
+        <svg class="w-4 h-4 text-champagne mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">Jatuh Tempo</span>
+      </button>
+
+      <button type="button" data-menu="proyeksi-view"
+        class="nav-special-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 transition">
+        <svg class="w-4 h-4 text-slateBlue mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+          <polyline points="16 7 22 7 22 13"></polyline>
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">Proyeksi</span>
+      </button>
+
+      <button type="button" data-menu="summary-share"
+        class="nav-special-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 transition">
+        <svg class="w-4 h-4 text-amberSoft mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">Ringkasan</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    /**
+     * Data acuan awal untuk Keuangan_Pintasan_v4 dan Pjmn fix.
+     * Dipakai saat mode simulasi awal atau ketika belum ada URL Google Sheet tersambung.
+     */
+    const ORIGINAL_DATA = {
+      personal: {
+        period: "05 Des 2026 – 04 Jan 2027",
+        salaryBudget: 4000000,
+        otherIncome: 0,
+        otherIncomeUsed: 0,
+        txCount: 91,
+        categories: [
+          { id: "kos", name: "Kos", budget: 270000, spent: 270000 },
+          { id: "kendaraan", name: "Kendaraan + oli", budget: 200000, spent: 190000 },
+          { id: "internet", name: "Paket data internet", budget: 150000, spent: 150000 },
+          { id: "sarapan", name: "Sarapan/gorengan", budget: 150000, spent: 106000 },
+          { id: "siang", name: "Makan siang", budget: 450000, spent: 296000 },
+          { id: "malam", name: "Makan malam", budget: 600000, spent: 462000 },
+          { id: "kopi", name: "Kopi", budget: 300000, spent: 220000 },
+          { id: "tabungan", name: "Tabungan", budget: 800000, spent: 0 },
+          { id: "darurat", name: "Dana darurat", budget: 300000, spent: 300000 },
+          { id: "hiburan", name: "Hiburan/nongkrong/PS", budget: 300000, spent: 263000 },
+          { id: "pribadi", name: "Keperluan pribadi", budget: 200000, spent: 200000 },
+          { id: "cadangan", name: "Dana cadangan", budget: 280000, spent: 280000 }
+        ],
+        recentLogs: [
+          { id: 101, seq: 91, title: "Makan malam", cat: "Makan malam", amount: -20000, meta: "08/12/2026" },
+          { id: 102, seq: 90, title: "Makan siang", cat: "Makan siang", amount: -20000, meta: "08/12/2026" },
+          { id: 103, seq: 89, title: "Makan siang", cat: "Makan siang", amount: -43000, meta: "07/12/2026" },
+          { id: 104, seq: 88, title: "Makan malam", cat: "Makan malam", amount: -50000, meta: "07/12/2026" },
+          { id: 105, seq: 87, title: "Kendaraan + oli", cat: "Kendaraan + oli", amount: -30000, meta: "07/12/2026" },
+          { id: 106, seq: 86, title: "Makan siang", cat: "Makan siang", amount: -1000, meta: "06/12/2026" },
+          { id: 107, seq: 85, title: "Makan malam", cat: "Makan malam", amount: -1000, meta: "06/12/2026" },
+          { id: 108, seq: 84, title: "Sarapan/gorengan", cat: "Sarapan/gorengan", amount: -6000, meta: "06/12/2026" },
+          { id: 109, seq: 83, title: "Makan malam", cat: "Makan malam", amount: -10000, meta: "06/12/2026" },
+          { id: 110, seq: 82, title: "Makan malam", cat: "Makan malam", amount: -10000, meta: "05/12/2026" },
+          { id: 111, seq: 81, title: "Dana cadangan", cat: "Dana cadangan", amount: -66000, meta: "05/12/2026" },
+          { id: 112, seq: 80, title: "Makan malam", cat: "Makan malam", amount: -10000, meta: "05/12/2026" },
+          { id: 113, seq: 79, title: "Kendaraan + oli", cat: "Kendaraan + oli", amount: -35000, meta: "05/12/2026" },
+          { id: 114, seq: 78, title: "Sarapan/gorengan", cat: "Sarapan/gorengan", amount: -12000, meta: "05/12/2026" },
+          { id: 115, seq: 77, title: "Kopi", cat: "Kopi", amount: -10000, meta: "05/12/2026" },
+          { id: 116, seq: 76, title: "Paket data internet", cat: "Paket data internet", amount: -150000, meta: "05/12/2026" },
+          { id: 117, seq: 75, title: "Dana darurat", cat: "Dana darurat", amount: -200000, meta: "05/12/2026" },
+          { id: 118, seq: 74, title: "Kos", cat: "Kos", amount: -270000, meta: "05/12/2026" },
+          { id: 119, seq: 73, title: "Hiburan/nongkrong/PS", cat: "Hiburan/nongkrong/PS", amount: -263000, meta: "05/12/2026" },
+          { id: 120, seq: 72, title: "Keperluan pribadi", cat: "Keperluan pribadi", amount: -200000, meta: "05/12/2026" },
+          { id: 121, seq: 71, title: "Kopi", cat: "Kopi", amount: -210000, meta: "05/12/2026" },
+          { id: 122, seq: 70, title: "Makan malam", cat: "Makan malam", amount: -381000, meta: "05/12/2026" },
+          { id: 123, seq: 69, title: "Makan siang", cat: "Makan siang", amount: -232000, meta: "05/12/2026" },
+          { id: 124, seq: 68, title: "Sarapan/gorengan", cat: "Sarapan/gorengan", amount: -88000, meta: "05/12/2026" },
+          { id: 125, seq: 67, title: "Kendaraan + oli", cat: "Kendaraan + oli", amount: -125000, meta: "05/12/2026" },
+          { id: 126, seq: 66, title: "Dana cadangan", cat: "Dana cadangan", amount: -214000, meta: "05/12/2026" },
+          { id: 127, seq: 65, title: "Dana darurat", cat: "Dana darurat", amount: -100000, meta: "05/12/2026" }
+        ]
+      },
+      wallets: {
+        "BRI": 25000,
+        "ShopeePay": 2640000,
+        "SeaBank": 496000,
+        "Bank Jago": 1168500
+      },
+      tutupBukuRollover: 0,
+      tutupBukuHistory: [],
+      loan: {
+        cashOnHand: 496000,
+        pinjolDisbursed: 5400000,
+        pinjolFee: 327999,
+        pinjolTotalPayable: 5727999,
+        monthlyInstallment: 1909333,
+        paidInstallments: 0,
+        activeMemberPrincipal: 6450000,
+        remainingReceivable: 7224000,
+        netProfit: 842001,
+        members: [
+          { id: 1, date: "12 Nov 2026", name: "Duta", principal: 1000000, bill: 1120000, due: "12 Des 2026", paid: 1120000, sisa: 0, status: "Lunas" },
+          { id: 2, date: "02 Nov 2026", name: "Didi A", principal: 1500000, bill: 1680000, due: "02 Dec 2026", paid: 1680000, sisa: 0, status: "Lunas" },
+          { id: 3, date: "17 Nov 2026", name: "Didi", principal: 750000, bill: 840000, due: "17 Des 2026", paid: 0, sisa: 840000, status: "Belum lunas" },
+          { id: 4, date: "20 Nov 2026", name: "Cak nur", principal: 2000000, bill: 2240000, due: "20 Des 2026", paid: 0, sisa: 2240000, status: "Belum lunas" },
+          { id: 5, date: "21 Nov 2026", name: "Fandi", principal: 600000, bill: 672000, due: "21 Des 2026", paid: 672000, sisa: 0, status: "Lunas" },
+          { id: 6, date: "21 Nov 2026", name: "Amar", principal: 600000, bill: 672000, due: "21 Des 2026", paid: 0, sisa: 672000, status: "Belum lunas" },
+          { id: 7, date: "25 Nov 2026", name: "Defit", principal: 200000, bill: 224000, due: "25 Des 2026", paid: 224000, sisa: 0, status: "Lunas" },
+          { id: 8, date: "01 Jan 2027", name: "Ripo", principal: 600000, bill: 672000, due: "31 Jan 2027", paid: 0, sisa: 672000, status: "Belum lunas" },
+          { id: 9, date: "01 Dec 2026", name: "Deca", principal: 500000, bill: 560000, due: "31 Dec 2026", paid: 0, sisa: 560000, status: "Belum lunas" },
+          { id: 10, date: "03 Dec 2026", name: "Didii", principal: 1500000, bill: 1680000, due: "02 Jan 2027", paid: 0, sisa: 1680000, status: "Belum lunas" },
+          { id: 11, date: "03 Dec 2026", name: "Asu", principal: 500000, bill: 560000, due: "02 Jan 2027", paid: 0, sisa: 560000, status: "Belum lunas" }
+        ],
+        pinjolLoans: [
+          { id: "pj1", date: "12 Nov 2026", principal: 1000000, tenor: 3, monthly: 354000, totalPay: 1062000, fee: 62000, remaining: 1062000, endDue: "12 Feb 2027" },
+          { id: "pj2", date: "12 Nov 2026", principal: 1000000, tenor: 3, monthly: 354000, totalPay: 1062000, fee: 62000, remaining: 1062000, endDue: "12 Feb 2027" },
+          { id: "pj3", date: "12 Nov 2026", principal: 2000000, tenor: 3, monthly: 706667, totalPay: 2120001, fee: 120001, remaining: 2120001, endDue: "12 Feb 2027" },
+          { id: "pj4", date: "12 Nov 2026", principal: 600000, tenor: 3, monthly: 212000, totalPay: 636000, fee: 36000, remaining: 636000, endDue: "12 Feb 2027" },
+          { id: "pj5", date: "12 Nov 2026", principal: 600000, tenor: 3, monthly: 212000, totalPay: 636000, fee: 36000, remaining: 636000, endDue: "12 Feb 2027" },
+          { id: "pj6", date: "12 Nov 2026", principal: 200000, tenor: 3, monthly: 70666, totalPay: 211998, fee: 11998, remaining: 211998, endDue: "12 Feb 2027" }
+        ],
+        projection: [
+          { month: "Nov 2026", start: 0, in: 6900000, out: 6900000, end: 496000, nextInst: 1909333, status: "Kurang untuk cicilan" },
+          { month: "Des 2026", start: 496000, in: 4778000, out: 1909333, end: 3364667, nextInst: 1909333, status: "Aman" },
+          { month: "Jan 2027", start: 3364667, in: 2446000, out: 1909333, end: 3901334, nextInst: 1909333, status: "Aman" },
+          { month: "Feb 2027", start: 3901334, in: 0, out: 1909333, end: 1992001, nextInst: 0, status: "Aman" },
+          { month: "Mar 2027", start: 1992001, in: 0, out: 0, end: 1992001, nextInst: 0, status: "Aman" },
+          { month: "Apr 2027", start: 1992001, in: 0, out: 0, end: 1992001, nextInst: 0, status: "Aman" },
+          { month: "Mei 2027", start: 1992001, in: 0, out: 0, end: 1992001, nextInst: 0, status: "Aman" },
+          { month: "Jun 2027", start: 1992001, in: 0, out: 0, end: 1992001, nextInst: 0, status: "Aman" },
+          { month: "Jul 2027", start: 1992001, in: 0, out: 0, end: 1992001, nextInst: 0, status: "Aman" },
+          { month: "Agu 2027", start: 1992001, in: 0, out: 0, end: 1992001, nextInst: 0, status: "Aman" },
+          { month: "Sep 2027", start: 1992001, in: 0, out: 0, end: 1992001, nextInst: 0, status: "Aman" },
+          { month: "Okt 2027", start: 1992001, in: 0, out: 0, end: 1992001, nextInst: 0, status: "Aman" }
+        ]
+      }
+    };
+
+    const PALETTE = [
+      "#4BA385", "#D8C39E", "#648FA8", "#8C9E75",
+      "#B88B68", "#748CAB", "#9E829C", "#5E8B7E",
+      "#C2A878", "#6C8A7E", "#A67C68", "#88A096"
+    ];
+
+    // URL bawaan opsional (bisa diisi langsung di kode atau lewat menu "Atur Sumber Sheet")
+    const PRESET_PERSONAL_URL = "";
+    const PRESET_LOAN_URL = "";
+    const PAYDAY_DAY = 5;
+
+    const SYNC_STORAGE_KEY = "keuangan_elegan_sync_config_v8";
+    const SNAPSHOT_STORAGE_KEY = "keuangan_elegan_live_snapshot_v8";
+
+    function structuredCloneSafe(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function startOfDay(year, monthIndex, day) {
+      return new Date(year, monthIndex, day, 0, 0, 0, 0);
+    }
+
+    // Menghitung rentang siklus anggaran bulanan berdasarkan tanggal gajian (default tanggal 5)
+    function getCycleRangeForDate(refDate = new Date(), paydayDay = PAYDAY_DAY) {
+      const d = refDate instanceof Date && !Number.isNaN(refDate.getTime()) ? refDate : new Date();
+      const y = d.getFullYear();
+      const m = d.getMonth();
+      const day = d.getDate();
+
+      let startDate;
+      if (day >= paydayDay) {
+        startDate = startOfDay(y, m, paydayDay);
+      } else {
+        startDate = startOfDay(y, m - 1, paydayDay);
+      }
+      const nextStartDate = startOfDay(startDate.getFullYear(), startDate.getMonth() + 1, paydayDay);
+      const endDate = new Date(nextStartDate.getTime() - 1);
+      return { startDate, endDate };
+    }
+
+    const MONTH_ID_SHORT = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+    function formatShortIdDate(dateObj) {
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      const mmm = MONTH_ID_SHORT[dateObj.getMonth()];
+      const yyyy = dateObj.getFullYear();
+      return `${dd} ${mmm} ${yyyy}`;
+    }
+
+    function formatActivePeriodLabel(refDate = new Date()) {
+      const { startDate, endDate } = getCycleRangeForDate(refDate, PAYDAY_DAY);
+      return `${formatShortIdDate(startDate)} – ${formatShortIdDate(endDate)}`;
+    }
+
+    function parseFlexibleDate(dateStr) {
+      if (!dateStr) return null;
+      const raw = String(dateStr).trim().split(" ")[0];
+      if (!raw) return null;
+
+      let m = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+      if (m) {
+        const day = parseInt(m[1], 10);
+        const month = parseInt(m[2], 10) - 1;
+        let year = parseInt(m[3], 10);
+        if (year < 100) year += 2000;
+        const dt = new Date(year, month, day, 12, 0, 0, 0);
+        if (!Number.isNaN(dt.getTime()) && dt.getMonth() === month && dt.getDate() === day) {
+          return dt;
+        }
+      }
+
+      m = raw.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+      if (m) {
+        const year = parseInt(m[1], 10);
+        const month = parseInt(m[2], 10) - 1;
+        const day = parseInt(m[3], 10);
+        const dt = new Date(year, month, day, 12, 0, 0, 0);
+        if (!Number.isNaN(dt.getTime()) && dt.getMonth() === month && dt.getDate() === day) {
+          return dt;
+        }
+      }
+
+      const monthMap = {
+        jan: 0, feb: 1, mar: 2, apr: 3, mei: 4, may: 4,
+        jun: 5, jul: 6, agu: 7, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, des: 11, dec: 11
+      };
+      m = String(dateStr).trim().match(/^(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})$/);
+      if (m) {
+        const day = parseInt(m[1], 10);
+        const monKey = m[2].slice(0, 3).toLowerCase();
+        const year = parseInt(m[3], 10);
+        if (monthMap[monKey] !== undefined) {
+          const dt = new Date(year, monthMap[monKey], day, 12, 0, 0, 0);
+          if (!Number.isNaN(dt.getTime())) return dt;
+        }
+      }
+
+      return null;
+    }
+
+    function isDateInActivePeriod(dateStr, refDate = new Date()) {
+      const dt = parseFlexibleDate(dateStr);
+      if (!dt) return true;
+      const { startDate, endDate } = getCycleRangeForDate(refDate, PAYDAY_DAY);
+      const startDay = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate(), 0, 0, 0, 0);
+      const endDay = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate(), 23, 59, 59, 999);
+      return dt.getTime() >= startDay.getTime() && dt.getTime() <= endDay.getTime();
+    }
+
+    function loadSyncConfig() {
+      try {
+        const raw = localStorage.getItem(SYNC_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            personalUrl: (parsed.personalUrl || PRESET_PERSONAL_URL || "").trim(),
+            personalBudgetUrl: (parsed.personalBudgetUrl || "").trim(),
+            loanUrl: (parsed.loanUrl || PRESET_LOAN_URL || "").trim(),
+            loanSummaryUrl: (parsed.loanSummaryUrl || "").trim(),
+            loanPinjolUrl: (parsed.loanPinjolUrl || "").trim(),
+            autoSyncOnOpen: parsed.autoSyncOnOpen !== undefined ? Boolean(parsed.autoSyncOnOpen) : true,
+            lastSyncedAt: parsed.lastSyncedAt || null,
+            lastSource: parsed.lastSource || "local"
+          };
+        }
+      } catch (_) {}
+      return {
+        personalUrl: PRESET_PERSONAL_URL,
+        personalBudgetUrl: "",
+        loanUrl: PRESET_LOAN_URL,
+        loanSummaryUrl: "",
+        loanPinjolUrl: "",
+        autoSyncOnOpen: true,
+        lastSyncedAt: null,
+        lastSource: "local"
+      };
+    }
+
+    function saveSyncConfig() {
+      try {
+        localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(appState.sync));
+      } catch (_) {}
+    }
+
+    function loadCachedLiveSnapshot() {
+      try {
+        const raw = localStorage.getItem(SNAPSHOT_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.personal && parsed.loan && Array.isArray(parsed.personal.categories) && parsed.personal.categories.length > 0) {
+          return {
+            ...structuredCloneSafe(ORIGINAL_DATA),
+            ...parsed,
+            wallets: {
+              ...ORIGINAL_DATA.wallets,
+              ...(parsed.wallets || {})
+            }
+          };
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function saveCachedLiveSnapshot(dataObj) {
+      try {
+        localStorage.setItem(SNAPSHOT_STORAGE_KEY, JSON.stringify(dataObj));
+      } catch (_) {}
+    }
+
+    const appState = {
+      wallet: "personal",
+      hideAmounts: false,
+      isSyncing: false,
+      hasSimChanges: false,
+      sync: loadSyncConfig(),
+      data: loadCachedLiveSnapshot() || structuredCloneSafe(ORIGINAL_DATA)
+    };
+
+    function markSimDirty(statusMsg) {
+      appState.hasSimChanges = true;
+      saveCachedLiveSnapshot(appState.data);
+      const badge = document.getElementById("sim-badge");
+      if (badge) {
+        badge.textContent = "Simulasi Diedit";
+        badge.className = "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-champagne/20 text-champagne border border-champagne/40 shrink-0";
+      }
+      const st = document.getElementById("sync-status-text");
+      if (st && statusMsg) st.textContent = statusMsg;
+    }
+
+    function formatRp(num) {
+      if (appState.hideAmounts) return "••••••";
+      const val = Number(num) || 0;
+      const sign = val < 0 ? "-" : "";
+      const abs = Math.abs(Math.round(val));
+      return `${sign}Rp ${abs.toLocaleString("id-ID")}`;
+    }
+
+    let toastTimer = null;
+    function showToast(title, msg, tone = "sage") {
+      const box = document.getElementById("toast-box");
+      const dot = document.getElementById("toast-dot");
+      document.getElementById("toast-title").textContent = title;
+      document.getElementById("toast-msg").textContent = msg;
+      dot.className = `w-2 h-2 rounded-full shrink-0 ${
+        tone === "coral" ? "bg-coral" : tone === "gold" ? "bg-champagne" : "bg-sage"
+      }`;
+      box.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add("hidden");
+      }, 3400);
+    }
+
+    function toggleHideAmounts() {
+      appState.hideAmounts = !appState.hideAmounts;
+      const iconEl = document.getElementById("icon-eye");
+      if (iconEl) {
+        iconEl.innerHTML = appState.hideAmounts
+          ? `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`
+          : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>`;
+      }
+      renderAll();
+    }
+
+    function switchWallet(wallet) {
+      appState.wallet = wallet;
+      const pillP = document.getElementById("pill-personal");
+      const pillL = document.getElementById("pill-loan");
+      const viewP = document.getElementById("view-personal");
+      const viewL = document.getElementById("view-loan");
+
+      if (wallet === "personal") {
+        pillP.className = "tab-pill-active rounded-2xl p-2.5 text-left border transition";
+        pillL.className = "tab-pill-idle rounded-2xl p-2.5 text-left border transition";
+        viewP.classList.remove("hidden");
+        viewL.classList.add("hidden");
+      } else {
+        pillL.className = "tab-pill-active rounded-2xl p-2.5 text-left border transition";
+        pillP.className = "tab-pill-idle rounded-2xl p-2.5 text-left border transition";
+        viewL.classList.remove("hidden");
+        viewP.classList.add("hidden");
+      }
+      renderAll();
+    }
+
+    function closeDrawer() {
+      document.getElementById("inline-drawer").classList.add("hidden");
+    }
+
+    function openDrawer(title, htmlContent) {
+      const drawer = document.getElementById("inline-drawer");
+      document.getElementById("drawer-title").textContent = title;
+      document.getElementById("drawer-body").innerHTML = htmlContent;
+      drawer.classList.remove("hidden");
+      drawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function formatSyncClock(isoString) {
+      if (!isoString) return "";
+      try {
+        const d = new Date(isoString);
+        if (Number.isNaN(d.getTime())) return "";
+        return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function hasAnyConfiguredUrl() {
+      const s = appState.sync;
+      return Boolean(s.personalUrl || s.personalBudgetUrl || s.loanUrl || s.loanSummaryUrl || s.loanPinjolUrl);
+    }
+
+    function updateSyncStatusIndicator() {
+      const statusEl = document.getElementById("sync-status-text");
+      const resetBtnLabel = document.getElementById("btn-reset-label");
+      const hasAnyUrl = hasAnyConfiguredUrl();
+
+      if (resetBtnLabel) {
+        resetBtnLabel.textContent = appState.hasSimChanges ? "Reset Sim" : (hasAnyUrl ? "Sync" : "Reset Sim");
+      }
+      if (!statusEl) return;
+
+      if (appState.isSyncing) {
+        statusEl.textContent = "Menyinkronkan data dari Sheet...";
+        return;
+      }
+
+      if (appState.hasSimChanges) return;
+
+      const timeStr = formatSyncClock(appState.sync.lastSyncedAt);
+      if (hasAnyUrl && appState.sync.lastSource === "live") {
+        statusEl.textContent = `Tersambung Sheet${timeStr ? ` • Sync ${timeStr}` : ""}`;
+      } else if (hasAnyUrl) {
+        statusEl.textContent = `URL tersimpan • ${appState.sync.autoSyncOnOpen ? "Auto-sync saat buka" : "Manual"}`;
+      } else {
+        statusEl.textContent = "Pengeluaran Read-Only • Pinjaman Interaktif";
+      }
+    }
+
+    function parseNumberLoose(val, fallback = 0) {
+      if (typeof val === "number" && Number.isFinite(val)) return Math.round(val);
+      if (val === null || val === undefined) return fallback;
+      const raw = String(val).trim();
+      if (!raw || raw === "-" || raw === "—") return fallback;
+      const isNegative = /^-|\(.*\)/.test(raw);
+      let cleaned = raw
+        .replace(/Rp/gi, "")
+        .replace(/[()\s]/g, "")
+        .replace(/^-/, "");
+
+      if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) {
+        cleaned = cleaned.replace(/\./g, "").replace(",", ".");
+      } else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(cleaned)) {
+        cleaned = cleaned.replace(/,/g, "");
+      } else if (/^\d+,\d+$/.test(cleaned)) {
+        cleaned = cleaned.replace(",", ".");
+      }
+
+      const num = parseFloat(cleaned);
+      if (!Number.isFinite(num)) return fallback;
+      const rounded = Math.round(num);
+      return isNegative ? -Math.abs(rounded) : rounded;
+    }
+
+    function normalizeCategoryKey(name) {
+      return String(name || "")
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function isPaidOffStatus(statusStr) {
+      const s = String(statusStr || "").trim().toLowerCase();
+      if (!s) return false;
+      if (s.includes("belum")) return false;
+      return /\blunas\b/.test(s);
+    }
+
+    function isLikelyDateString(str) {
+      const s = String(str || "").trim();
+      if (!s) return false;
+      return (
+        /^\d{1,2}[\/\-]\d{1,2}([\/\-]\d{2,4})?(\s+\d{1,2}:\d{2}(:\d{2})?)?$/.test(s) ||
+        /^\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}/.test(s) ||
+        /^\d{1,2}\s+[A-Za-z]{3,9}(\s+\d{2,4})?$/.test(s)
+      );
+    }
+
+    function isHeaderOrTitleRow(cells) {
+      const joined = cells.map(c => String(c || "").trim().toLowerCase()).join(" | ");
+      if (!joined) return true;
+      const skipPatterns = [
+        "dashboard keuangan",
+        "anggaran bulanan",
+        "catatan transaksi",
+        "ringkasan perputaran",
+        "pinjaman ke member",
+        "pinjaman pinjol",
+        "perputaran bulanan",
+        "pemasukan lain",
+        "rincian anggaran",
+        "isi kolom",
+        "tanggal gajian",
+        "periode berjalan",
+        "biaya ke member"
+      ];
+      if (skipPatterns.some(pat => joined.includes(pat))) return true;
+
+      const c0 = String(cells[0] || "").trim().toLowerCase();
+      const c1 = String(cells[1] || "").trim().toLowerCase();
+      const rekapExactOrPrefix = [
+        "kategori", "tanggal", "tgl", "tanggal pinjam", "tanggal cair",
+        "bulan", "total", "total anggaran", "total terpakai", "sisa anggaran",
+        "sisa dana", "gaji / total anggaran", "pemasukan lain", "rekap",
+        "periode berjalan", "tgl gajian", "ubah tgl gajian"
+      ];
+      if (
+        rekapExactOrPrefix.some(p => c0 === p || c0.startsWith(p + " ") || c0.startsWith(p + ":") || c0.startsWith(p + " (")) ||
+        c1 === "kategori" ||
+        c1 === "nama" ||
+        c1 === "anggaran" ||
+        c1 === "anggaran (rp)" ||
+        /^(nov|des|dec|jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct)\s+\d{2,4}$/i.test(c0)
+      ) {
+        return true;
+      }
+      return false;
+    }
+
+    function parseCsvRows(csvText) {
+      const rows = [];
+      let row = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < csvText.length; i++) {
+        const ch = csvText[i];
+        const next = csvText[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cur += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cur += ch;
+          }
+        } else if (ch === ",") {
+          row.push(cur.trim());
+          cur = "";
+        } else if (ch === "\n" || ch === "\r") {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(cur.trim());
+          if (row.some(cell => cell !== "")) rows.push(row);
+          row = [];
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur.length > 0 || row.length > 0) {
+        row.push(cur.trim());
+        if (row.some(cell => cell !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    function recalculateCategoriesFromActiveTransactions(next, txRows) {
+      const defaultBudgetMap = new Map();
+      ORIGINAL_DATA.personal.categories.forEach(c => {
+        defaultBudgetMap.set(normalizeCategoryKey(c.name), c.budget);
+      });
+
+      const baseCats = (next.categories && next.categories.length > 0)
+        ? next.categories.map(c => ({
+            ...c,
+            budget: parseNumberLoose(c.budget, 0) > 0
+              ? parseNumberLoose(c.budget, 0)
+              : (defaultBudgetMap.get(normalizeCategoryKey(c.name)) || 0),
+            spent: 0
+          }))
+        : structuredCloneSafe(ORIGINAL_DATA.personal.categories).map(c => ({ ...c, spent: 0 }));
+
+      const activeTx = (txRows || []).filter(tx => isDateInActivePeriod(tx.meta));
+      const spentByCat = new Map();
+      activeTx.forEach(tx => {
+        const key = normalizeCategoryKey(tx.cat);
+        spentByCat.set(key, (spentByCat.get(key) || 0) + Math.abs(Number(tx.amount) || 0));
+      });
+
+      const knownKeys = new Set(baseCats.map(c => normalizeCategoryKey(c.name)));
+      baseCats.forEach(c => {
+        c.spent = spentByCat.get(normalizeCategoryKey(c.name)) || 0;
+      });
+
+      spentByCat.forEach((val, key) => {
+        if (!knownKeys.has(key)) {
+          baseCats.push({
+            id: `extra-${key}`,
+            name: key.charAt(0).toUpperCase() + key.slice(1),
+            budget: 0,
+            spent: val
+          });
+        }
+      });
+
+      next.categories = baseCats;
+      next.period = formatActivePeriodLabel(new Date());
+      next.salaryBudget = ORIGINAL_DATA.personal.salaryBudget;
+    }
+
+    function applyPersonalCsvRows(next, rows) {
+      const defaultBudgetMap = new Map();
+      ORIGINAL_DATA.personal.categories.forEach(c => {
+        defaultBudgetMap.set(normalizeCategoryKey(c.name), c.budget);
+      });
+
+      const budgetRows = [];
+      const txRows = [];
+
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || r.length < 2) continue;
+
+        for (let k = 0; k < r.length - 1; k++) {
+          const lbl = String(r[k] || "").toLowerCase();
+          if ((lbl.includes("gaji / total anggaran") || lbl === "total anggaran") && r[k + 1]) {
+            const bVal = parseNumberLoose(r[k + 1], 0);
+            if (bVal > 0) next.salaryBudget = bVal;
+          }
+        }
+
+        if (isHeaderOrTitleRow(r)) continue;
+
+        const c0 = String(r[0] || "").trim();
+        const c1 = String(r[1] || "").trim();
+
+        if (isLikelyDateString(c0) && c1) {
+          let nominal = 0;
+          let nominalColIdx = -1;
+          for (let colIdx = 2; colIdx <= Math.min(r.length - 1, 5); colIdx++) {
+            const cellStr = String(r[colIdx] || "").trim();
+            if (!cellStr) continue;
+            const parsedNum = parseNumberLoose(cellStr, NaN);
+            if (!Number.isNaN(parsedNum) && Math.abs(parsedNum) > 0) {
+              nominal = Math.abs(parsedNum);
+              nominalColIdx = colIdx;
+              break;
+            }
+          }
+          if (nominal > 0) {
+            const ketParts = [];
+            for (let colIdx = 2; colIdx <= Math.min(r.length - 1, 5); colIdx++) {
+              if (colIdx === nominalColIdx) continue;
+              const txt = String(r[colIdx] || "").trim();
+              if (txt && Number.isNaN(parseNumberLoose(txt, NaN))) {
+                ketParts.push(txt);
+              }
+            }
+            const ket = ketParts.join(" — ").trim();
+            const dateOnly = c0.split(" ")[0];
+            txRows.push({
+              id: 500 + i,
+              seq: i + 1,
+              rowIdx: i,
+              title: ket || c1,
+              cat: c1,
+              amount: -nominal,
+              meta: dateOnly
+            });
+            continue;
+          }
+        }
+
+        if (c0 && !isLikelyDateString(c0) && !Number.isNaN(parseNumberLoose(c1, NaN))) {
+          const parsedBudget = parseNumberLoose(c1, 0);
+          const parsedSpent = !Number.isNaN(parseNumberLoose(r[2], NaN)) ? parseNumberLoose(r[2], 0) : 0;
+          if (/pemasukan lain|terpakai dari|saldo bersih|total sisa/i.test(c0)) continue;
+
+          const fallbackB = defaultBudgetMap.get(normalizeCategoryKey(c0)) || 0;
+          budgetRows.push({
+            id: `sheet-cat-${i}`,
+            name: c0,
+            budget: parsedBudget > 0 ? parsedBudget : fallbackB,
+            spent: Math.max(0, parsedSpent)
+          });
+        }
+      }
+
+      if (budgetRows.length > 0) {
+        const filteredBudgetRows = budgetRows.filter(c => {
+          const low = normalizeCategoryKey(c.name);
+          return !(
+            low === "total" ||
+            low.startsWith("total ") ||
+            low.startsWith("sisa ") ||
+            low.startsWith("gaji") ||
+            low.includes("pemasukan") ||
+            low.includes("periode") ||
+            low.includes("gajian") ||
+            /^(nov|des|dec|jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct)\s+\d{2,4}$/i.test(low)
+          );
+        });
+        if (filteredBudgetRows.length > 0) {
+          next.categories = filteredBudgetRows;
+        }
+        next.salaryBudget = ORIGINAL_DATA.personal.salaryBudget;
+      }
+
+      if (txRows.length > 0) {
+        next.recentLogs = txRows;
+        next.txCount = txRows.length;
+        recalculateCategoriesFromActiveTransactions(next, txRows);
+      } else {
+        next.period = formatActivePeriodLabel(new Date());
+      }
+    }
+
+    function mergePersonalPayload(basePersonal, payload) {
+      const next = structuredCloneSafe(basePersonal);
+      const src = payload && payload.personal ? payload.personal : payload;
+      if (!src || typeof src !== "object") return next;
+
+      if (src.salaryBudget !== undefined) {
+        const sb = parseNumberLoose(src.salaryBudget, next.salaryBudget);
+        if (sb > 0) next.salaryBudget = sb;
+      }
+      if (src.otherIncome !== undefined) next.otherIncome = parseNumberLoose(src.otherIncome, next.otherIncome);
+      if (src.otherIncomeUsed !== undefined) next.otherIncomeUsed = parseNumberLoose(src.otherIncomeUsed, next.otherIncomeUsed);
+      if (src.txCount !== undefined) next.txCount = parseNumberLoose(src.txCount, next.txCount);
+
+      if (Array.isArray(src.categories) && src.categories.length > 0) {
+        const defaultBudgetMap = new Map();
+        ORIGINAL_DATA.personal.categories.forEach(c => {
+          defaultBudgetMap.set(normalizeCategoryKey(c.name), c.budget);
+        });
+
+        const cleanCats = src.categories
+          .filter(c => {
+            const nm = String(c.name || c.kategori || "").trim().toLowerCase();
+            if (!nm) return false;
+            return !(
+              nm === "kategori" ||
+              nm === "total" ||
+              nm.startsWith("total ") ||
+              nm.startsWith("sisa ") ||
+              nm.startsWith("gaji") ||
+              nm.includes("pemasukan") ||
+              nm.includes("periode") ||
+              nm.includes("gajian") ||
+              /^(nov|des|dec|jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct)\s+\d{2,4}$/i.test(nm)
+            );
+          })
+          .map((c, idx) => {
+            const name = String(c.name || c.kategori || `Pos ${idx + 1}`).trim();
+            const rawB = parseNumberLoose(c.budget ?? c.anggaran, 0);
+            const fallbackB = defaultBudgetMap.get(normalizeCategoryKey(name)) || 0;
+            return {
+              id: c.id || `cat-${idx}`,
+              name,
+              budget: rawB > 0 ? rawB : fallbackB,
+              spent: Math.max(0, parseNumberLoose(c.spent ?? c.terpakai, 0))
+            };
+          });
+
+        if (cleanCats.length > 0) {
+          next.categories = cleanCats;
+          next.salaryBudget = ORIGINAL_DATA.personal.salaryBudget;
+        }
+      }
+
+      if (Array.isArray(src.recentLogs) && src.recentLogs.length > 0) {
+        next.recentLogs = src.recentLogs.map((item, idx) => {
+          const metaStr = String(item.meta || item.tanggal || "Keuangan_Pintasan_v4");
+          return {
+            id: item.id || idx + 1,
+            seq: parseNumberLoose(item.seq, idx + 1),
+            rowIdx: idx,
+            title: String(item.title || item.keterangan || item.kategori || "Transaksi"),
+            cat: String(item.cat || item.kategori || "Umum"),
+            amount: -Math.abs(parseNumberLoose(item.amount ?? item.nominal, 0)),
+            meta: metaStr.split(" ")[0]
+          };
+        });
+        recalculateCategoriesFromActiveTransactions(next, next.recentLogs);
+      } else {
+        next.period = formatActivePeriodLabel(new Date());
+      }
+
+      if (Array.isArray(src.rows) && src.rows.length > 0) {
+        applyPersonalCsvRows(next, src.rows);
+      }
+
+      return next;
+    }
+
+    function applyLoanCsvRows(next, rows) {
+      const parsedMembers = [];
+      const parsedPinjols = [];
+      const parsedProjection = [];
+
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || r.length < 2) continue;
+
+        const c0 = String(r[0] || "").trim();
+        const c1 = String(r[1] || "").trim();
+        const c0Low = c0.toLowerCase();
+
+        if (c0Low.includes("kas di tangan") && r[1] !== undefined) {
+          next.cashOnHand = parseNumberLoose(r[1], next.cashOnHand);
+          continue;
+        }
+        if (c0Low.includes("sisa tagihan member") && r[1] !== undefined) {
+          next.remainingReceivable = parseNumberLoose(r[1], next.remainingReceivable);
+          continue;
+        }
+        if (c0Low.includes("sisa cicilan pinjol") && r[1] !== undefined) {
+          next.pinjolTotalPayable = parseNumberLoose(r[1], next.pinjolTotalPayable);
+          continue;
+        }
+        if (c0Low.includes("estimasi untung bersih") && r[1] !== undefined) {
+          next.netProfit = parseNumberLoose(r[1], next.netProfit);
+          continue;
+        }
+        if (c0Low.includes("uang pinjol cair") && r[1] !== undefined) {
+          next.pinjolDisbursed = parseNumberLoose(r[1], next.pinjolDisbursed);
+          continue;
+        }
+
+        if (isHeaderOrTitleRow(r)) continue;
+
+        if (c1 && Number.isNaN(parseNumberLoose(c1, NaN)) && r.length >= 4) {
+          const principal = parseNumberLoose(r[2], 0);
+          const bill = parseNumberLoose(r[3], Math.round(principal * 1.12));
+          const due = String(r[4] || "-").trim();
+          const paid = parseNumberLoose(r[5], 0);
+          const sisaCell = r[6] !== undefined && r[6] !== ""
+            ? parseNumberLoose(r[6], Math.max(0, bill - paid))
+            : Math.max(0, bill - paid);
+          const statusCol = String(r[7] || "").trim();
+
+          if (principal > 0 || bill > 0) {
+            const isLunas = statusCol ? isPaidOffStatus(statusCol) : (bill > 0 && sisaCell <= 0);
+            parsedMembers.push({
+              id: 300 + i,
+              date: c0 || "-",
+              name: c1,
+              principal,
+              bill,
+              due,
+              paid: isLunas ? Math.max(paid, bill) : paid,
+              sisa: isLunas ? 0 : Math.max(0, sisaCell),
+              status: isLunas ? "Lunas" : "Belum lunas"
+            });
+            continue;
+          }
+        }
+
+        if (isLikelyDateString(c0) && !Number.isNaN(parseNumberLoose(c1, NaN)) && r.length >= 6) {
+          const principal = parseNumberLoose(c1, 0);
+          const tenor = parseNumberLoose(r[2], 3);
+          const monthly = parseNumberLoose(r[3], 0);
+          const totalPay = parseNumberLoose(r[5], monthly * tenor);
+          const fee = parseNumberLoose(r[6], Math.max(0, totalPay - principal));
+          const remaining = Math.max(0, parseNumberLoose(r[7], totalPay));
+          const endDue = String(r[8] || "12 Feb 2027").trim();
+
+          if (principal > 0) {
+            parsedPinjols.push({
+              id: "gs_pj_" + i,
+              date: c0,
+              principal,
+              tenor,
+              monthly,
+              totalPay,
+              fee,
+              remaining,
+              endDue
+            });
+          }
+          continue;
+        }
+
+        if (/^(Jan|Feb|Mar|Apr|Mei|May|Jun|Jul|Agu|Aug|Sep|Okt|Oct|Nov|Des|Dec)\s+\d{4}$/i.test(c0) && r.length >= 5) {
+          const startVal = parseNumberLoose(r[1], 0);
+          const inVal = parseNumberLoose(r[2], 0);
+          const outVal = parseNumberLoose(r[3], 0);
+          const endVal = parseNumberLoose(r[4], 0);
+          const nextInstVal = parseNumberLoose(r[5], 0);
+          const statusStr = String(r[6] || (endVal >= nextInstVal ? "Aman" : "Kurang untuk cicilan")).trim();
+
+          parsedProjection.push({
+            month: c0,
+            start: startVal,
+            in: inVal,
+            out: outVal,
+            end: endVal,
+            nextInst: nextInstVal,
+            status: statusStr
+          });
+        }
+      }
+
+      if (parsedMembers.length > 0) {
+        next.members = parsedMembers;
+        const active = parsedMembers.filter(m => !isPaidOffStatus(m.status));
+        next.remainingReceivable = active.reduce((sum, m) => sum + (m.sisa !== undefined ? m.sisa : Math.max(0, m.bill - m.paid)), 0);
+        next.activeMemberPrincipal = active.reduce((sum, m) => sum + m.principal, 0);
+      }
+
+      if (parsedPinjols.length > 0) {
+        next.pinjolLoans = parsedPinjols;
+        const activePinjols = parsedPinjols.filter(p => (Number(p.remaining) || 0) > 0);
+        next.pinjolDisbursed = parsedPinjols.reduce((sum, p) => sum + p.principal, 0);
+        next.monthlyInstallment = activePinjols.reduce((sum, p) => sum + p.monthly, 0);
+        next.pinjolTotalPayable = activePinjols.reduce((sum, p) => sum + p.remaining, 0);
+        next.pinjolFee = parsedPinjols.reduce((sum, p) => sum + p.fee, 0);
+      }
+
+      if (parsedProjection.length > 0) {
+        next.projection = parsedProjection;
+      }
+    }
+
+    function mergeLoanPayload(baseLoan, payload) {
+      const next = structuredCloneSafe(baseLoan);
+      const src = payload && payload.loan ? payload.loan : payload;
+      if (!src || typeof src !== "object") return next;
+
+      if (src.cashOnHand !== undefined) next.cashOnHand = parseNumberLoose(src.cashOnHand, next.cashOnHand);
+      if (src.pinjolDisbursed !== undefined) next.pinjolDisbursed = parseNumberLoose(src.pinjolDisbursed, next.pinjolDisbursed);
+      if (src.pinjolFee !== undefined) next.pinjolFee = parseNumberLoose(src.pinjolFee, next.pinjolFee);
+      if (src.pinjolTotalPayable !== undefined) next.pinjolTotalPayable = parseNumberLoose(src.pinjolTotalPayable, next.pinjolTotalPayable);
+      if (src.monthlyInstallment !== undefined) next.monthlyInstallment = parseNumberLoose(src.monthlyInstallment, next.monthlyInstallment);
+      if (src.paidInstallments !== undefined) next.paidInstallments = parseNumberLoose(src.paidInstallments, next.paidInstallments);
+      if (src.activeMemberPrincipal !== undefined) next.activeMemberPrincipal = parseNumberLoose(src.activeMemberPrincipal, next.activeMemberPrincipal);
+      if (src.remainingReceivable !== undefined) next.remainingReceivable = parseNumberLoose(src.remainingReceivable, next.remainingReceivable);
+      if (src.netProfit !== undefined) next.netProfit = parseNumberLoose(src.netProfit, next.netProfit);
+
+      if (Array.isArray(src.members) && src.members.length > 0) {
+        next.members = src.members.map((m, idx) => {
+          const bill = parseNumberLoose(m.bill ?? m.tagihan, 0);
+          const paid = parseNumberLoose(m.paid ?? m.terbayar, 0);
+          const sisa = m.sisa !== undefined ? parseNumberLoose(m.sisa, Math.max(0, bill - paid)) : Math.max(0, bill - paid);
+          const rawStatus = String(m.status || "").trim();
+          const lunas = rawStatus ? isPaidOffStatus(rawStatus) : (bill > 0 && sisa <= 0);
+          return {
+            id: m.id || idx + 1,
+            date: String(m.date || m.tanggal || "-"),
+            name: String(m.name || m.nama || `Member ${idx + 1}`),
+            principal: parseNumberLoose(m.principal ?? m.pokok, 0),
+            bill,
+            due: String(m.due || m.tempo || "-"),
+            paid: lunas ? Math.max(paid, bill) : paid,
+            sisa: lunas ? 0 : Math.max(0, sisa),
+            status: lunas ? "Lunas" : "Belum lunas"
+          };
+        });
+      }
+
+      if (Array.isArray(src.pinjolLoans) && src.pinjolLoans.length > 0) {
+        next.pinjolLoans = src.pinjolLoans.map((pj, idx) => ({
+          id: pj.id || `pj_m_${idx}`,
+          date: String(pj.date || "12 Nov 2026"),
+          principal: parseNumberLoose(pj.principal, 0),
+          tenor: parseNumberLoose(pj.tenor, 3),
+          monthly: parseNumberLoose(pj.monthly, 0),
+          totalPay: parseNumberLoose(pj.totalPay, 0),
+          fee: parseNumberLoose(pj.fee, 0),
+          remaining: Math.max(0, parseNumberLoose(pj.remaining ?? pj.sisa, 0)),
+          endDue: String(pj.endDue || "12 Feb 2027")
+        }));
+      }
+
+      if (Array.isArray(src.projection) && src.projection.length > 0) {
+        next.projection = src.projection.map(x => {
+          const endVal = parseNumberLoose(x.end ?? x.saldo, 0);
+          const nextInstVal = parseNumberLoose(x.nextInst ?? x.cicilanDepan, 0);
+          return {
+            month: String(x.month || x.bulan || ""),
+            start: parseNumberLoose(x.start ?? x.awal, 0),
+            in: parseNumberLoose(x.in ?? x.masuk, 0),
+            out: parseNumberLoose(x.out ?? x.keluar, 0),
+            end: endVal,
+            nextInst: nextInstVal,
+            status: String(x.status || (endVal >= nextInstVal ? "Aman" : "Kurang untuk cicilan"))
+          };
+        });
+      }
+
+      if (Array.isArray(src.rows) && src.rows.length > 0) {
+        applyLoanCsvRows(next, src.rows);
+      }
+
+      return next;
+    }
+
+    async function fetchSheetEndpoint(url) {
+      const separator = url.includes("?") ? "&" : "?";
+      const bustUrl = `${url}${separator}_t=${Date.now()}`;
+      const res = await fetch(bustUrl, { cache: "no-store" });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const text = await res.text();
+      const trimmed = text.trim();
+      if (trimmed.startsWith("<!DOCTYPE") || trimmed.startsWith("<html")) {
+        throw new Error("Sheet masih privat (ubah Share ke Anyone with the link)");
+      }
+      if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+        return { kind: "json", value: JSON.parse(trimmed) };
+      }
+      return { kind: "csv", value: parseCsvRows(trimmed) };
+    }
+
+    async function syncFromSheets(options = {}) {
+      const { silent = false, forceFallbackReset = false } = options;
+      const s = appState.sync;
+      const pUrl = s.personalUrl.trim();
+      const pBudgetUrl = s.personalBudgetUrl.trim();
+      const lUrl = s.loanUrl.trim();
+      const lSumUrl = s.loanSummaryUrl.trim();
+      const lPinjolUrl = s.loanPinjolUrl.trim();
+
+      if (!hasAnyConfiguredUrl() || forceFallbackReset) {
+        appState.data = structuredCloneSafe(ORIGINAL_DATA);
+        appState.hasSimChanges = false;
+        try { localStorage.removeItem(SNAPSHOT_STORAGE_KEY); } catch (_) {}
+        const badge = document.getElementById("sim-badge");
+        badge.textContent = "Simulasi Aktif";
+        badge.className = "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-champagne/15 text-champagne border border-champagne/30 shrink-0";
+        closeDrawer();
+        renderAll();
+        if (!silent) {
+          showToast("Simulasi Direset", "Semua angka dikembalikan ke data awal Keuangan_Pintasan_v4 & Pjmn fix.", "sage");
+        }
+        return false;
+      }
+
+      if (appState.isSyncing) return false;
+      appState.isSyncing = true;
+      updateSyncStatusIndicator();
+
+      const nextData = structuredCloneSafe(appState.data);
+      let anySuccess = false;
+      const errors = [];
+
+      try {
+        if (pBudgetUrl) {
+          try {
+            const respPB = await fetchSheetEndpoint(pBudgetUrl);
+            nextData.personal = respPB.kind === "json"
+              ? mergePersonalPayload(nextData.personal, respPB.value)
+              : mergePersonalPayload(nextData.personal, { rows: respPB.value });
+            anySuccess = true;
+          } catch (err) {
+            errors.push(`Tab Anggaran (${err.message || "gagal"})`);
+          }
+        }
+
+        if (pUrl) {
+          try {
+            const respP = await fetchSheetEndpoint(pUrl);
+            if (respP.kind === "json" && respP.value && respP.value.wallets) {
+              nextData.wallets = { ...nextData.wallets, ...respP.value.wallets };
+            }
+            nextData.personal = respP.kind === "json"
+              ? mergePersonalPayload(nextData.personal, respP.value)
+              : mergePersonalPayload(nextData.personal, { rows: respP.value });
+            anySuccess = true;
+          } catch (err) {
+            errors.push(`Keuangan_Pintasan_v4 (${err.message || "gagal"})`);
+          }
+        }
+
+        if (lSumUrl) {
+          try {
+            const respLS = await fetchSheetEndpoint(lSumUrl);
+            nextData.loan = respLS.kind === "json"
+              ? mergeLoanPayload(nextData.loan, respLS.value)
+              : mergeLoanPayload(nextData.loan, { rows: respLS.value });
+            anySuccess = true;
+          } catch (err) {
+            errors.push(`Tab Ringkasan Pjmn (${err.message || "gagal"})`);
+          }
+        }
+
+        if (lPinjolUrl) {
+          try {
+            const respLP = await fetchSheetEndpoint(lPinjolUrl);
+            nextData.loan = respLP.kind === "json"
+              ? mergeLoanPayload(nextData.loan, respLP.value)
+              : mergeLoanPayload(nextData.loan, { rows: respLP.value });
+            anySuccess = true;
+          } catch (err) {
+            errors.push(`Tab Pinjol (${err.message || "gagal"})`);
+          }
+        }
+
+        if (lUrl) {
+          try {
+            const respL = await fetchSheetEndpoint(lUrl);
+            if (respL.kind === "json" && respL.value && respL.value.wallets) {
+              nextData.wallets = { ...nextData.wallets, ...respL.value.wallets };
+            }
+            nextData.loan = respL.kind === "json"
+              ? mergeLoanPayload(nextData.loan, respL.value)
+              : mergeLoanPayload(nextData.loan, { rows: respL.value });
+            anySuccess = true;
+          } catch (err) {
+            errors.push(`Pjmn fix (${err.message || "gagal"})`);
+          }
+        }
+
+        if (anySuccess) {
+          nextData.tutupBukuRollover = 0;
+          nextData.tutupBukuHistory = [];
+          nextData.wallets["SeaBank"] = nextData.loan.cashOnHand;
+          appState.data = nextData;
+          appState.hasSimChanges = false;
+          appState.sync.lastSyncedAt = new Date().toISOString();
+          appState.sync.lastSource = "live";
+          saveSyncConfig();
+          saveCachedLiveSnapshot(nextData);
+
+          const badge = document.getElementById("sim-badge");
+          badge.textContent = "Live Sheet";
+          badge.className = "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage/15 text-sage border border-sage/30 shrink-0";
+          renderAll();
+
+          if (!silent) {
+            if (errors.length > 0) {
+              showToast("Sync Sebagian", `Gagal: ${errors.join(", ")}.`, "gold");
+            } else {
+              showToast("Tersinkron ke Sheet", "Data terbaru dari Google Sheet berhasil dimuat.", "sage");
+            }
+          }
+          return true;
+        }
+
+        appState.sync.lastSource = "fallback";
+        saveSyncConfig();
+        renderAll();
+        if (!silent) {
+          showToast("Gagal Ambil Sheet", errors[0] || "Periksa izin Share Sheet (Anyone with the link).", "coral");
+        }
+        return false;
+      } finally {
+        appState.isSyncing = false;
+        updateSyncStatusIndicator();
+      }
+    }
+
+    function openSyncConfigDrawer() {
+      const s = appState.sync;
+      const lastStr = s.lastSyncedAt ? new Date(s.lastSyncedAt).toLocaleString("id-ID") : "Belum pernah";
+      openDrawer("Sumber Data & Auto-Sync Sheet", `
+        <form id="sync-config-form" class="space-y-2.5 text-[11px] max-h-[65vh] overflow-y-auto scroll-slim pr-1">
+          <div class="rounded-xl bg-champagne/10 border border-champagne/25 px-2.5 py-2 text-[10px] text-slate-200 leading-relaxed">
+            Tempel URL <strong>Google Apps Script</strong> (JSON semua tab sekaligus) atau URL <strong>CSV / GViz</strong> untuk <strong>Keuangan_Pintasan_v4</strong> dan <strong>Pjmn fix</strong>.
+          </div>
+
+          <div>
+            <label for="cfg-personal-url" class="block text-slate-300 font-semibold mb-1">1. URL Utama — Keuangan_Pintasan_v4 (Apps Script / Tab Transaksi)</label>
+            <input id="cfg-personal-url" type="url" value="${s.personalUrl.replace(/"/g, "&quot;")}"
+              placeholder="https://docs.google.com/spreadsheets/d/.../gviz/tq?tqx=out:csv&sheet=Transaksi"
+              class="w-full rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-[11px] font-mono text-white" />
+          </div>
+
+          <div>
+            <label for="cfg-personal-budget-url" class="block text-slate-400 font-medium mb-1">1b. URL Tab Anggaran v4 (Opsional jika pakai CSV terpisah)</label>
+            <input id="cfg-personal-budget-url" type="url" value="${s.personalBudgetUrl.replace(/"/g, "&quot;")}"
+              placeholder=".../gviz/tq?tqx=out:csv&sheet=Anggaran"
+              class="w-full rounded-xl bg-obsidian border border-white/15 px-3 py-1.5 text-[11px] font-mono text-white" />
+          </div>
+
+          <div>
+            <label for="cfg-loan-url" class="block text-slate-300 font-semibold mb-1">2. URL Utama — Pjmn fix (Apps Script / Tab Member)</label>
+            <input id="cfg-loan-url" type="url" value="${s.loanUrl.replace(/"/g, "&quot;")}"
+              placeholder="https://docs.google.com/spreadsheets/d/.../gviz/tq?tqx=out:csv&sheet=Member"
+              class="w-full rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-[11px] font-mono text-white" />
+          </div>
+
+          <div class="grid grid-cols-1 gap-2">
+            <div>
+              <label for="cfg-loan-summary-url" class="block text-slate-400 font-medium mb-1">2b. URL Tab Ringkasan Pjmn fix (Opsional untuk Kas di Tangan)</label>
+              <input id="cfg-loan-summary-url" type="url" value="${s.loanSummaryUrl.replace(/"/g, "&quot;")}"
+                placeholder=".../gviz/tq?tqx=out:csv&sheet=Ringkasan"
+                class="w-full rounded-xl bg-obsidian border border-white/15 px-3 py-1.5 text-[11px] font-mono text-white" />
+            </div>
+            <div>
+              <label for="cfg-loan-pinjol-url" class="block text-slate-400 font-medium mb-1">2c. URL Tab Pinjol Pjmn fix (Opsional untuk Sisa Pinjol)</label>
+              <input id="cfg-loan-pinjol-url" type="url" value="${s.loanPinjolUrl.replace(/"/g, "&quot;")}"
+                placeholder=".../gviz/tq?tqx=out:csv&sheet=Pinjol"
+                class="w-full rounded-xl bg-obsidian border border-white/15 px-3 py-1.5 text-[11px] font-mono text-white" />
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-xl bg-black/25 border border-white/10">
+            <span class="text-slate-200 font-medium">Auto-sinkron saat halaman dibuka / difokuskan</span>
+            <input id="cfg-autosync" type="checkbox" ${s.autoSyncOnOpen ? "checked" : ""} class="accent-sage w-4 h-4" />
+          </label>
+          <div class="text-[10px] text-slate-400">
+            Sinkron terakhir: <strong class="text-slate-200">${lastStr}</strong>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="submit" class="flex-1 py-2 rounded-xl bg-sageDeep hover:bg-sage text-white font-bold text-xs transition">
+              Simpan &amp; Sync
+            </button>
+            <button type="button" id="btn-clear-sync" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-champagne font-bold text-xs transition">
+              Putus URL
+            </button>
+          </div>
+        </form>
+      `);
+
+      const form = document.getElementById("sync-config-form");
+      if (form) {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          appState.sync.personalUrl = document.getElementById("cfg-personal-url").value.trim();
+          appState.sync.personalBudgetUrl = document.getElementById("cfg-personal-budget-url").value.trim();
+          appState.sync.loanUrl = document.getElementById("cfg-loan-url").value.trim();
+          appState.sync.loanSummaryUrl = document.getElementById("cfg-loan-summary-url").value.trim();
+          appState.sync.loanPinjolUrl = document.getElementById("cfg-loan-pinjol-url").value.trim();
+          appState.sync.autoSyncOnOpen = document.getElementById("cfg-autosync").checked;
+          saveSyncConfig();
+          closeDrawer();
+          if (hasAnyConfiguredUrl()) {
+            syncFromSheets({ silent: false, forceFallbackReset: false });
+          } else {
+            updateSyncStatusIndicator();
+            showToast("Pengaturan Disimpan", "URL kosong: memakai data acuan Keuangan_Pintasan_v4 & Pjmn fix.", "sage");
+          }
+        });
+      }
+
+      const clearBtn = document.getElementById("btn-clear-sync");
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          appState.sync.personalUrl = "";
+          appState.sync.personalBudgetUrl = "";
+          appState.sync.loanUrl = "";
+          appState.sync.loanSummaryUrl = "";
+          appState.sync.loanPinjolUrl = "";
+          appState.sync.lastSyncedAt = null;
+          appState.sync.lastSource = "local";
+          saveSyncConfig();
+          syncFromSheets({ silent: false, forceFallbackReset: true });
+        });
+      }
+    }
+
+    function handleRefreshClick() {
+      closeDrawer();
+      if (appState.hasSimChanges || !hasAnyConfiguredUrl()) {
+        syncFromSheets({ silent: false, forceFallbackReset: true });
+      } else {
+        syncFromSheets({ silent: false, forceFallbackReset: false });
+      }
+    }
+
+    function computePersonalSummary() {
+      const p = appState.data.personal;
+      const effectiveBudget = ORIGINAL_DATA.personal.salaryBudget;
+      const hasTxLogs = Array.isArray(p.recentLogs) && p.recentLogs.length > 0;
+      const totalSpent = hasTxLogs
+        ? p.recentLogs
+            .filter(tx => isDateInActivePeriod(tx.meta))
+            .reduce((acc, tx) => acc + Math.abs(Number(tx.amount) || 0), 0)
+        : p.categories.reduce((acc, c) => acc + (Number(c.spent) || 0), 0);
+      const remainingBudget = effectiveBudget - totalSpent;
+      const remPct = effectiveBudget > 0 ? Math.min(100, Math.max(0, (remainingBudget / effectiveBudget) * 100)) : 0;
+      const remSortedCats = [...p.categories].sort((a, b) => (b.budget - b.spent) - (a.budget - a.spent));
+      const biggestRemCat = remSortedCats[0] ? remSortedCats[0].name : "-";
+      return { effectiveBudget, totalSpent, remainingBudget, remPct, biggestRemCat };
+    }
+
+    function getActiveUnpaidMembers() {
+      return (appState.data.loan.members || []).filter(m => !isPaidOffStatus(m.status));
+    }
+
+    function getActivePinjolLoans() {
+      return (appState.data.loan.pinjolLoans || []).filter(pj => (Number(pj.remaining) || 0) > 0);
+    }
+
+    // Menghitung ulang proyeksi perputaran bulanan berdasarkan sisa piutang, cicilan pinjol, dan kas SeaBank
+    function recalculateDynamicProjection() {
+      const l = appState.data.loan;
+      const activeMembers = getActiveUnpaidMembers();
+      const activePinjols = getActivePinjolLoans();
+
+      const totalPiutang = activeMembers.reduce((sum, m) => {
+        const s = m.sisa !== undefined ? Number(m.sisa) : Math.max(0, Number(m.bill || 0) - Number(m.paid || 0));
+        return sum + Math.max(0, s);
+      }, 0);
+
+      const monthlyPinjol = activePinjols.reduce((sum, pj) => sum + (Number(pj.monthly) || 0), 0);
+      const totalSisaPinjol = activePinjols.reduce((sum, pj) => sum + Math.max(0, Number(pj.remaining) || 0), 0);
+
+      const baseDesRatio = 4778000 / (4778000 + 2446000);
+      const inDes = Math.round(totalPiutang * baseDesRatio);
+      const inJan = Math.max(0, totalPiutang - inDes);
+
+      let runningCash = Number(l.cashOnHand) || 0;
+      let remPinjolPool = totalSisaPinjol;
+
+      const months = [
+        "Nov 2026", "Des 2026", "Jan 2027", "Feb 2027",
+        "Mar 2027", "Apr 2027", "Mei 2027", "Jun 2027",
+        "Jul 2027", "Agu 2027", "Sep 2027", "Okt 2027"
+      ];
+
+      l.projection = months.map((mName, idx) => {
+        if (idx === 0) {
+          const nextInst0 = Math.min(monthlyPinjol, remPinjolPool);
+          return {
+            month: mName,
+            start: 0,
+            in: 6900000,
+            out: 6900000,
+            end: runningCash,
+            nextInst: nextInst0,
+            status: runningCash >= nextInst0 ? "Aman" : "Kurang untuk cicilan"
+          };
+        }
+        const start = runningCash;
+        const inflow = idx === 1 ? inDes : idx === 2 ? inJan : 0;
+        const outflow = remPinjolPool > 0 ? Math.min(monthlyPinjol, remPinjolPool) : 0;
+        remPinjolPool = Math.max(0, remPinjolPool - outflow);
+        const end = start + inflow - outflow;
+        runningCash = end;
+        const nextInst = remPinjolPool > 0 ? Math.min(monthlyPinjol, remPinjolPool) : 0;
+        return {
+          month: mName,
+          start,
+          in: inflow,
+          out: outflow,
+          end,
+          nextInst,
+          status: end >= nextInst ? "Aman" : "Kurang untuk cicilan"
+        };
+      });
+    }
+
+    function computeLoanSummary() {
+      const l = appState.data.loan;
+      const activeMembers = getActiveUnpaidMembers();
+      const activePinjols = getActivePinjolLoans();
+      const remainingReceivable = activeMembers.reduce((sum, m) => {
+        const s = m.sisa !== undefined ? Number(m.sisa) : Math.max(0, Number(m.bill || 0) - Number(m.paid || 0));
+        return sum + Math.max(0, s);
+      }, 0);
+      const activePinjolTotal = activePinjols.reduce((sum, pj) => sum + Math.max(0, pj.remaining || 0), 0);
+      const monthlyInstallment = activePinjols.reduce((sum, pj) => sum + (Number(pj.monthly) || 0), 0);
+      l.monthlyInstallment = monthlyInstallment;
+      const freeCashAfterInstallment = l.cashOnHand - activePinjolTotal;
+      const desProj = (l.projection || []).find(x => x.month.startsWith("Des")) || (l.projection || [])[1] || { status: "Aman" };
+      return {
+        activeMembers,
+        activePinjols,
+        remainingReceivable,
+        activePinjolTotal,
+        monthlyInstallment,
+        freeCashAfterInstallment,
+        desStatus: desProj.status
+      };
+    }
+
+    function renderDonutSvg(remPct) {
+      const wrap = document.getElementById("p-donut-svg-wrap");
+      if (!wrap) return;
+      const pct = Math.min(100, Math.max(0, Number(remPct) || 0));
+      const radius = 34;
+      const circumference = 2 * Math.PI * radius;
+      const dashOffset = circumference - (pct / 100) * circumference;
+      const pctText = appState.hideAmounts ? "••" : `${Math.round(pct)}%`;
+
+      wrap.innerHTML = `
+        <svg class="w-24 h-24 overflow-visible" viewBox="0 0 88 88" aria-label="Persentase Sisa Anggaran">
+          <circle cx="44" cy="44" r="${radius}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"></circle>
+          <circle cx="44" cy="44" r="${radius}" fill="none" stroke="#569E86" stroke-width="8"
+            stroke-linecap="round"
+            stroke-dasharray="${circumference.toFixed(2)}"
+            stroke-dashoffset="${dashOffset.toFixed(2)}"
+            transform="rotate(-90 44 44)"></circle>
+          <text x="44" y="41" text-anchor="middle" fill="#9AA7A2" font-size="8" font-weight="600">SISA</text>
+          <text x="44" y="53" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">${pctText}</text>
+        </svg>
+      `;
+    }
+
+    function renderSparkSvg(projection) {
+      const wrap = document.getElementById("l-spark-svg-wrap");
+      if (!wrap) return;
+      const slice6 = (projection || []).slice(0, 6);
+      if (slice6.length === 0) {
+        wrap.innerHTML = `<span class="text-[10px] text-slate-400">Belum ada data proyeksi</span>`;
+        return;
+      }
+
+      const w = 320;
+      const h = 64;
+      const padX = 18;
+      const padY = 10;
+      const vals = slice6.map(d => Number(d.end) || 0);
+      const minV = Math.min(...vals, 0);
+      const maxV = Math.max(...vals, 1);
+      const span = Math.max(1, maxV - minV);
+
+      const pts = slice6.map((d, idx) => {
+        const x = padX + (slice6.length === 1 ? (w - padX * 2) / 2 : (idx / (slice6.length - 1)) * (w - padX * 2));
+        const ratio = (vals[idx] - minV) / span;
+        const y = h - padY - ratio * (h - padY * 2);
+        return { x, y, month: d.month.split(" ")[0], val: vals[idx] };
+      });
+
+      const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+      const areaPath = `${linePath} L${pts[pts.length - 1].x.toFixed(1)},${(h - padY + 2).toFixed(1)} L${pts[0].x.toFixed(1)},${(h - padY + 2).toFixed(1)} Z`;
+
+      wrap.innerHTML = `
+        <svg class="w-full h-full" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="Grafik Saldo Proyeksi">
+          <defs>
+            <linearGradient id="sageAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#569E86" stop-opacity="0.32"></stop>
+              <stop offset="100%" stop-color="#569E86" stop-opacity="0.02"></stop>
+            </linearGradient>
+          </defs>
+          <path d="${areaPath}" fill="url(#sageAreaGrad)"></path>
+          <path d="${linePath}" fill="none" stroke="#569E86" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          ${pts.map(p => `
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#D6C39E" stroke="#0F1413" stroke-width="1.4"></circle>
+            <text x="${p.x.toFixed(1)}" y="${h - 1}" text-anchor="middle" fill="#9AA7A2" font-size="8">${p.month}</text>
+          `).join("")}
+        </svg>
+      `;
+    }
+
+    function renderPersonal() {
+      const p = appState.data.personal;
+      const s = computePersonalSummary();
+      const activePeriodText = formatActivePeriodLabel(new Date());
+
+      document.getElementById("p-period-badge").textContent = activePeriodText;
+      document.getElementById("p-remaining-hero").textContent = formatRp(s.remainingBudget);
+      document.getElementById("p-spent-label").textContent = `Terpakai: ${formatRp(s.totalSpent)} dari ${formatRp(s.effectiveBudget)}`;
+      document.getElementById("p-budget-label").textContent = `Anggaran: ${formatRp(s.effectiveBudget)}`;
+      document.getElementById("p-rem-pct-label").textContent = `Sisa: ${s.remPct.toFixed(1)}%`;
+      document.getElementById("p-progress-bar").style.width = `${s.remPct.toFixed(1)}%`;
+
+      document.getElementById("p-net-mini").textContent = formatRp(s.remainingBudget);
+      document.getElementById("p-avail-mini").textContent = formatRp(s.effectiveBudget);
+      document.getElementById("p-other-mini").textContent = formatRp(s.totalSpent);
+      document.getElementById("p-top-cat").textContent = `Sisa terbesar: ${s.biggestRemCat}`;
+
+      renderDonutSvg(s.remPct);
+
+      const hasTxLogs = Array.isArray(p.recentLogs) && p.recentLogs.length > 0;
+      const activeSpentByCat = new Map();
+      if (hasTxLogs) {
+        p.recentLogs
+          .filter(tx => isDateInActivePeriod(tx.meta))
+          .forEach(tx => {
+            const key = normalizeCategoryKey(tx.cat);
+            activeSpentByCat.set(key, (activeSpentByCat.get(key) || 0) + Math.abs(Number(tx.amount) || 0));
+          });
+      }
+
+      const catListEl = document.getElementById("p-category-list");
+      catListEl.innerHTML = p.categories.map((c, idx) => {
+        const spentForPeriod = hasTxLogs
+          ? (activeSpentByCat.get(normalizeCategoryKey(c.name)) || 0)
+          : (Number(c.spent) || 0);
+        const rem = c.budget - spentForPeriod;
+        const remRatio = c.budget > 0 ? Math.min(100, Math.max(0, Math.round((rem / c.budget) * 100))) : 0;
+        const color = PALETTE[idx % PALETTE.length];
+        return `
+          <div class="space-y-0.5">
+            <div class="flex items-center justify-between text-[10px] tabular-nums gap-1">
+              <span class="flex items-center gap-1.5 text-slate-200 truncate">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${color}"></span>
+                <span class="truncate">${c.name}</span>
+              </span>
+              <span class="shrink-0 text-right">
+                <strong class="text-white font-extrabold">Sisa ${formatRp(rem)}</strong>
+                <span class="text-slate-500 text-[9px]">/ ${formatRp(spentForPeriod)}</span>
+              </span>
+            </div>
+            <div class="w-full h-1 rounded-full bg-white/5 overflow-hidden">
+              <div class="h-full rounded-full" style="width:${remRatio}%; background:${color}"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const latestLogs = [...p.recentLogs]
+        .map((item, idx) => ({
+          item,
+          idx,
+          rowNum: item.rowIdx !== undefined ? item.rowIdx : (item.seq !== undefined ? item.seq : idx)
+        }))
+        .sort((a, b) => {
+          if (b.rowNum !== a.rowNum) return b.rowNum - a.rowNum;
+          return b.idx - a.idx;
+        })
+        .map(x => x.item);
+
+      const latestItem = latestLogs[0];
+      document.getElementById("p-tx-count").textContent = latestItem
+        ? `${latestItem.cat} • ${latestItem.meta}`
+        : `${latestLogs.length} log`;
+
+      const txEl = document.getElementById("p-recent-tx");
+      txEl.innerHTML = latestLogs.map((t, i) => {
+        const isTop = i === 0;
+        return `
+          <div class="py-1.5 flex items-center justify-between gap-2 text-[11px] ${isTop ? "bg-sage/10 -mx-1.5 px-1.5 rounded-lg" : ""}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <p class="font-semibold text-white truncate">${t.title}</p>
+                ${isTop ? `<span class="px-1.5 py-0.5 rounded bg-sage/20 text-sage text-[9px] font-bold shrink-0">Terbaru</span>` : ""}
+              </div>
+              <p class="text-[10px] text-slate-400 truncate">${t.cat} &bull; ${t.meta}</p>
+            </div>
+            <span class="font-bold tabular-nums shrink-0 ${t.amount < 0 ? "text-coral" : "text-sage"}">
+              ${t.amount > 0 ? "+" : ""}${formatRp(t.amount)}
+            </span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderLoan() {
+      const l = appState.data.loan;
+      const s = computeLoanSummary();
+
+      document.getElementById("l-cash-hero").textContent = formatRp(l.cashOnHand);
+      document.getElementById("l-receivable-mini").textContent = formatRp(s.remainingReceivable);
+      document.getElementById("l-payable-mini").textContent = formatRp(s.activePinjolTotal);
+
+      const freeEl = document.getElementById("l-free-mini");
+      freeEl.textContent = formatRp(s.freeCashAfterInstallment);
+      freeEl.className = `text-[11px] font-bold mt-0.5 ${s.freeCashAfterInstallment < 0 ? "text-coral" : "text-sage"}`;
+
+      document.getElementById("l-monthly-inst").textContent = formatRp(s.monthlyInstallment);
+      document.getElementById("l-profit").textContent = formatRp(l.netProfit);
+      document.getElementById("l-proj-badge").textContent = `Des 26: ${s.desStatus}`;
+      document.getElementById("l-active-count").textContent = `${s.activeMembers.length} aktif`;
+      document.getElementById("l-pinjol-count").textContent = `${s.activePinjols.length} kontrak`;
+
+      renderSparkSvg(l.projection);
+
+      const projTableEl = document.getElementById("l-proj-table");
+      projTableEl.innerHTML = l.projection.map(row => {
+        const isSafe = /aman/i.test(row.status);
+        return `
+          <div class="py-1 flex items-center justify-between gap-2">
+            <span class="font-semibold text-slate-200 w-16 shrink-0">${row.month}</span>
+            <span class="text-slate-400 truncate">Akhir ${formatRp(row.end)}</span>
+            <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold shrink-0 ${isSafe ? "bg-sage/15 text-sage" : "bg-coral/15 text-coral"}">${row.status}</span>
+          </div>
+        `;
+      }).join("");
+
+      const memberEl = document.getElementById("l-member-list");
+      if (s.activeMembers.length === 0) {
+        memberEl.innerHTML = `
+          <div class="py-5 text-center text-[11px] text-slate-400">
+            Semua tagihan member sudah berstatus Lunas.
+          </div>
+        `;
+      } else {
+        memberEl.innerHTML = s.activeMembers.map(m => {
+          const rem = m.sisa !== undefined ? Number(m.sisa) : Math.max(0, Number(m.bill || 0) - Number(m.paid || 0));
+          return `
+            <div class="mini-card rounded-xl px-2.5 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-white truncate">${m.name}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-champagne/15 text-champagne font-medium shrink-0">Tempo ${m.due}</span>
+                </div>
+                <p class="text-[10px] text-slate-400 tabular-nums truncate">
+                  Pokok ${formatRp(m.principal)} &bull; Total ${formatRp(m.bill)}
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="text-right tabular-nums">
+                  <p class="text-[9px] text-sage font-semibold">Sisa</p>
+                  <p class="text-xs font-extrabold text-white">${formatRp(rem)}</p>
+                </div>
+                <button type="button" data-pay-member="${m.id}" class="px-2.5 py-1.5 rounded-lg bg-sage/20 hover:bg-sage/35 border border-sage/40 text-sage font-bold text-[10px] transition">
+                  Bayar
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        memberEl.querySelectorAll("[data-pay-member]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = Number(btn.getAttribute("data-pay-member"));
+            openPayMemberDrawer(id);
+          });
+        });
+      }
+
+      const pinjolEl = document.getElementById("l-pinjol-list");
+      if (s.activePinjols.length === 0) {
+        pinjolEl.innerHTML = `
+          <div class="py-4 text-center text-[11px] text-slate-400">
+            Semua kontrak pinjol sudah lunas &amp; otomatis hilang dari daftar.
+          </div>
+        `;
+      } else {
+        pinjolEl.innerHTML = s.activePinjols.map(pj => {
+          const remCycles = pj.monthly > 0 ? Math.max(1, Math.ceil(pj.remaining / pj.monthly)) : 1;
+          return `
+            <div class="mini-card rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-[11px]">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-white truncate">Pokok ${formatRp(pj.principal)}</span>
+                  <span class="text-[9px] px-1.5 py-0.5 rounded bg-coral/15 text-coral font-semibold shrink-0">Sisa ${remCycles}x</span>
+                </div>
+                <p class="text-[10px] text-slate-400 tabular-nums truncate">
+                  Cicilan ${formatRp(pj.monthly)}/bln &bull; s/d ${pj.endDue}
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="text-right tabular-nums">
+                  <p class="text-[9px] text-slate-400">Sisa</p>
+                  <p class="text-xs font-extrabold text-coral">${formatRp(pj.remaining)}</p>
+                </div>
+                <button type="button" data-pay-pinjol="${pj.id}" class="px-2 py-1.5 rounded-lg bg-coral/20 hover:bg-coral/35 border border-coral/40 text-coral font-bold text-[10px] transition">
+                  Bayar 1x
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        pinjolEl.querySelectorAll("[data-pay-pinjol]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-pay-pinjol");
+            paySinglePinjolCycle(id);
+          });
+        });
+      }
+    }
+
+    function renderAll() {
+      const pSum = computePersonalSummary();
+      const lSum = computeLoanSummary();
+      document.getElementById("pill-personal-val").textContent = formatRp(pSum.remainingBudget);
+      document.getElementById("pill-personal-sub").textContent = `Anggaran ${formatRp(pSum.effectiveBudget)}`;
+      document.getElementById("pill-loan-val").textContent = formatRp(appState.data.loan.cashOnHand);
+      document.getElementById("pill-loan-sub").textContent = `Piutang ${formatRp(lSum.remainingReceivable)}`;
+      document.getElementById("pill-loan-val").className = `text-sm font-extrabold mt-0.5 tabular-nums ${
+        appState.data.loan.cashOnHand < 0 ? "text-coral" : "text-champagne"
+      }`;
+
+      const dueBadge = document.getElementById("nav-due-badge");
+      if (dueBadge) {
+        dueBadge.textContent = String(lSum.activeMembers.length);
+        dueBadge.classList.toggle("hidden", lSum.activeMembers.length === 0);
+      }
+
+      renderPersonal();
+      renderLoan();
+      updateSyncStatusIndicator();
+    }
+
+    // ==================== AKSI SIMULASI PINJAMAN & 4 DOMPET ====================
+
+    function openWalletSimDrawer() {
+      const w = appState.data.wallets;
+      const order = ["BRI", "ShopeePay", "SeaBank", "Bank Jago"];
+      openDrawer("Saldo 4 Dompet & Transfer Simulasi", `
+        <div class="space-y-2.5 text-[11px]">
+          <div class="grid grid-cols-2 gap-2 tabular-nums">
+            ${order.map(name => `
+              <div class="mini-card rounded-xl p-2.5 border ${name === "SeaBank" ? "border-champagne/35" : name === "ShopeePay" ? "border-sage/35" : "border-white/10"}">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-white">${name}</span>
+                  ${name === "SeaBank" ? `<span class="text-[9px] text-champagne font-semibold">Kas Pjmn</span>` : name === "ShopeePay" ? `<span class="text-[9px] text-sage font-semibold">Gabungan</span>` : ""}
+                </div>
+                <p class="text-xs font-extrabold ${name === "SeaBank" ? "text-champagne" : "text-sage"} mt-1">${formatRp(w[name] || 0)}</p>
+              </div>
+            `).join("")}
+          </div>
+
+          <form id="wallet-tf-form" class="mini-card rounded-xl p-2.5 space-y-2">
+            <p class="font-bold text-white text-[11px]">Simulasi Transfer Antar-Dompet</p>
+            <div class="grid grid-cols-2 gap-1.5">
+              <select id="sim-tf-from" class="rounded-lg bg-obsidian border border-white/15 px-2 py-1.5 text-[11px] text-white">
+                <option value="SeaBank">Dari: SeaBank</option>
+                <option value="ShopeePay">Dari: ShopeePay</option>
+                <option value="Bank Jago">Dari: Bank Jago</option>
+                <option value="BRI">Dari: BRI</option>
+              </select>
+              <select id="sim-tf-to" class="rounded-lg bg-obsidian border border-white/15 px-2 py-1.5 text-[11px] text-white">
+                <option value="ShopeePay">Ke: ShopeePay</option>
+                <option value="SeaBank">Ke: SeaBank</option>
+                <option value="Bank Jago">Ke: Bank Jago</option>
+                <option value="BRI">Ke: BRI</option>
+              </select>
+            </div>
+            <div class="flex gap-1.5">
+              <input id="sim-tf-amt" type="number" min="1000" required placeholder="Nominal (Rp)" class="flex-1 rounded-lg bg-obsidian border border-white/15 px-2.5 py-1.5 text-[11px] text-white font-bold" />
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-sageDeep hover:bg-sage text-white font-bold text-[11px]">Kirim</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      document.getElementById("wallet-tf-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const from = document.getElementById("sim-tf-from").value;
+        const to = document.getElementById("sim-tf-to").value;
+        const amt = parseNumberLoose(document.getElementById("sim-tf-amt").value, 0);
+        if (from === to || amt <= 0) {
+          showToast("Info", "Pilih dompet asal dan tujuan berbeda.", "gold");
+          return;
+        }
+        if (amt > (appState.data.wallets[from] || 0)) {
+          showToast("Saldo Kurang", `Saldo ${from} tidak mencukupi untuk transfer ${formatRp(amt)}.`, "coral");
+          return;
+        }
+        appState.data.wallets[from] -= amt;
+        appState.data.wallets[to] = (appState.data.wallets[to] || 0) + amt;
+        appState.data.loan.cashOnHand = appState.data.wallets["SeaBank"];
+        recalculateDynamicProjection();
+        markSimDirty(`Transfer ${from} → ${to} (${formatRp(amt)})`);
+        openWalletSimDrawer();
+        renderAll();
+        showToast("Transfer Simulasi", `${formatRp(amt)} dipindah dari ${from} ke ${to}.`, "sage");
+      });
+    }
+
+    function openAddMemberDrawer() {
+      const seaBal = appState.data.wallets["SeaBank"] || 0;
+      openDrawer("+ Tambah Member Pinjaman (12%)", `
+        <form id="sim-add-member-form" class="space-y-2.5 text-[11px]">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Nama Member</label>
+              <input id="sim-mem-name" type="text" required placeholder="Nama peminjam" class="w-full rounded-xl bg-obsidian border border-white/15 px-2.5 py-1.5 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Tanggal Cair</label>
+              <input id="sim-mem-date" type="text" value="09 Des 2026" required class="w-full rounded-xl bg-obsidian border border-white/15 px-2.5 py-1.5 text-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Pokok Pinjaman (Rp)</label>
+              <input id="sim-mem-principal" type="number" min="10000" required placeholder="Misal: 500000" class="w-full rounded-xl bg-obsidian border border-champagne/40 px-2.5 py-1.5 text-champagne font-bold" />
+            </div>
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Jatuh Tempo</label>
+              <input id="sim-mem-due" type="text" value="09 Jan 2027" required class="w-full rounded-xl bg-obsidian border border-white/15 px-2.5 py-1.5 text-white" />
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-xl bg-black/25 border border-white/10">
+            <span class="text-slate-200">Potong pokok dari Kas SeaBank (${formatRp(seaBal)})</span>
+            <input id="sim-mem-deduct" type="checkbox" checked class="accent-champagne w-4 h-4" />
+          </label>
+
+          <div class="mini-card rounded-xl p-2 flex items-center justify-between tabular-nums">
+            <span class="text-slate-400">Tagihan Otomatis (+12%):</span>
+            <strong id="sim-mem-bill-preview" class="text-sage text-xs">Rp 0</strong>
+          </div>
+
+          <button type="submit" class="w-full py-2 rounded-xl bg-sageDeep hover:bg-sage text-white font-bold text-xs transition">
+            Simpan Member Baru
+          </button>
+        </form>
+      `);
+
+      const pInput = document.getElementById("sim-mem-principal");
+      const previewEl = document.getElementById("sim-mem-bill-preview");
+      pInput?.addEventListener("input", () => {
+        const p = Math.max(0, parseNumberLoose(pInput.value, 0));
+        previewEl.textContent = formatRp(p + Math.round(p * 0.12));
+      });
+
+      document.getElementById("sim-add-member-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("sim-mem-name").value.trim();
+        const date = document.getElementById("sim-mem-date").value.trim() || "09 Des 2026";
+        const principal = parseNumberLoose(document.getElementById("sim-mem-principal").value, 0);
+        const due = document.getElementById("sim-mem-due").value.trim() || "09 Jan 2027";
+        const deduct = document.getElementById("sim-mem-deduct").checked;
+
+        if (!name || principal <= 0) return;
+
+        if (deduct) {
+          if (principal > appState.data.loan.cashOnHand) {
+            showToast("Kas SeaBank Kurang", `Saldo Kas di Tangan (${formatRp(appState.data.loan.cashOnHand)}) tidak cukup.`, "coral");
+            return;
+          }
+          appState.data.loan.cashOnHand -= principal;
+          appState.data.wallets["SeaBank"] = appState.data.loan.cashOnHand;
+        }
+
+        const bill = principal + Math.round(principal * 0.12);
+        appState.data.loan.members.unshift({
+          id: Date.now(),
+          date,
+          name,
+          principal,
+          bill,
+          due,
+          paid: 0,
+          sisa: bill,
+          status: "Belum lunas"
+        });
+
+        recalculateDynamicProjection();
+        markSimDirty(`Tambah member ${name} (${formatRp(bill)})`);
+        closeDrawer();
+        renderAll();
+        showToast("Member Ditambahkan", `${name} masuk daftar aktif dengan tagihan ${formatRp(bill)}.`, "sage");
+      });
+    }
+
+    function openPayMemberDrawer(memberId) {
+      const m = (appState.data.loan.members || []).find(x => x.id === memberId);
+      if (!m) return;
+      const rem = m.sisa !== undefined ? Number(m.sisa) : Math.max(0, Number(m.bill || 0) - Number(m.paid || 0));
+
+      openDrawer(`Bayar / Cicil — ${m.name}`, `
+        <form id="sim-pay-member-form" class="space-y-2.5 text-[11px]">
+          <div class="mini-card rounded-xl p-2.5 flex items-center justify-between tabular-nums">
+            <span class="text-slate-300">Sisa Tagihan ${m.name}:</span>
+            <strong class="text-champagne text-sm">${formatRp(rem)}</strong>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-slate-300 font-semibold">Nominal Bayar (Rp)</label>
+              <button type="button" id="btn-sim-full-pay" class="px-2 py-0.5 rounded bg-sage/20 border border-sage/40 text-sage font-bold text-[10px]">
+                &#9889; Lunaskan Otomatis
+              </button>
+            </div>
+            <input id="sim-pay-amt" type="number" min="100" max="${rem}" required placeholder="Ketik nominal cicilan..." class="w-full rounded-xl bg-obsidian border border-white/15 px-3 py-2 text-white font-bold text-xs" />
+          </div>
+
+          <p class="text-[10px] text-slate-400 leading-relaxed">
+            Pembayaran otomatis menambah <strong>Kas di Tangan (SeaBank)</strong> dan porsi bunga 12% masuk ke <strong>Dana Kesenangan</strong>. Jika sisa Rp 0, member otomatis berstatus <strong>Lunas</strong> dan hilang dari daftar aktif.
+          </p>
+
+          <button type="submit" class="w-full py-2 rounded-xl bg-sageDeep hover:bg-sage text-white font-bold text-xs transition">
+            Simpan Pembayaran ke SeaBank
+          </button>
+        </form>
+      `);
+
+      const amtInput = document.getElementById("sim-pay-amt");
+      document.getElementById("btn-sim-full-pay")?.addEventListener("click", () => {
+        if (amtInput) amtInput.value = String(rem);
+      });
+
+      document.getElementById("sim-pay-member-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const rawPay = parseNumberLoose(amtInput.value, 0);
+        const pay = Math.min(rem, Math.max(0, rawPay));
+        if (pay <= 0) return;
+
+        const profitShare = Math.round(pay * (0.12 / 1.12));
+        m.paid = (Number(m.paid) || 0) + pay;
+        m.sisa = Math.max(0, rem - pay);
+        if (m.sisa === 0) {
+          m.status = "Lunas";
+        }
+
+        appState.data.loan.cashOnHand += pay;
+        appState.data.wallets["SeaBank"] = appState.data.loan.cashOnHand;
+        appState.data.loan.netProfit = (Number(appState.data.loan.netProfit) || 0) + profitShare;
+
+        recalculateDynamicProjection();
+        markSimDirty(`Bayar ${m.name} ${formatRp(pay)} → SeaBank`);
+        closeDrawer();
+        renderAll();
+        showToast(
+          m.sisa === 0 ? "Member Lunas" : "Cicilan Tercatat",
+          m.sisa === 0
+            ? `${m.name} lunas & hilang dari daftar aktif. Kas SeaBank +${formatRp(pay)}.`
+            : `Cicilan ${m.name} ${formatRp(pay)} masuk SeaBank. Sisa: ${formatRp(m.sisa)}.`,
+          "sage"
+        );
+      });
+    }
+
+    function paySinglePinjolCycle(pinjolId) {
+      const list = appState.data.loan.pinjolLoans || [];
+      const pj = list.find(x => x.id === pinjolId);
+      if (!pj) return;
+
+      const rem = Number(pj.remaining) || 0;
+      const pay = Math.min(rem, Number(pj.monthly) || rem);
+      if (pay <= 0) return;
+
+      pj.remaining = Math.max(0, rem - pay);
+      appState.data.loan.cashOnHand = Math.max(0, appState.data.loan.cashOnHand - pay);
+      appState.data.wallets["SeaBank"] = appState.data.loan.cashOnHand;
+
+      recalculateDynamicProjection();
+      markSimDirty(`Bayar cicilan pinjol ${formatRp(pay)}`);
+      renderAll();
+      showToast(
+        pj.remaining === 0 ? "Kontrak Pinjol Lunas" : "Cicilan Pinjol Dibayar",
+        pj.remaining === 0
+          ? `Kontrak pokok ${formatRp(pj.principal)} lunas & otomatis hilang dari daftar.`
+          : `Dibayar ${formatRp(pay)} dari SeaBank. Sisa kontrak: ${formatRp(pj.remaining)}.`,
+        "gold"
+      );
+    }
+
+    function openAddPinjolDrawer() {
+      openDrawer("+ Tambah Pinjaman Pinjol (3 Bulan)", `
+        <form id="sim-add-pinjol-form" class="space-y-2.5 text-[11px]">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Pokok Pinjol (Rp)</label>
+              <input id="sim-pj-principal" type="number" min="50000" required placeholder="Misal: 1000000" class="w-full rounded-xl bg-obsidian border border-white/15 px-2.5 py-1.5 text-white font-bold" />
+            </div>
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Tenor (Bulan)</label>
+              <input id="sim-pj-tenor" type="number" min="1" max="24" value="3" required class="w-full rounded-xl bg-obsidian border border-white/15 px-2.5 py-1.5 text-white font-bold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Cicilan / Bulan (Rp)</label>
+              <input id="sim-pj-monthly" type="number" min="10000" required placeholder="Misal: 354000" class="w-full rounded-xl bg-obsidian border border-coral/40 px-2.5 py-1.5 text-coral font-bold" />
+            </div>
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Jatuh Tempo Akhir</label>
+              <input id="sim-pj-due" type="text" value="09 Mar 2027" required class="w-full rounded-xl bg-obsidian border border-white/15 px-2.5 py-1.5 text-white" />
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-xl bg-black/25 border border-white/10">
+            <span class="text-slate-200">Cairkan pokok masuk ke Kas SeaBank</span>
+            <input id="sim-pj-add-cash" type="checkbox" checked class="accent-sage w-4 h-4" />
+          </label>
+
+          <button type="submit" class="w-full py-2 rounded-xl bg-coral/80 hover:bg-coral text-white font-bold text-xs transition">
+            Tambahkan ke Jadwal Pinjol
+          </button>
+        </form>
+      `);
+
+      document.getElementById("sim-add-pinjol-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const principal = parseNumberLoose(document.getElementById("sim-pj-principal").value, 0);
+        const tenor = Math.max(1, parseNumberLoose(document.getElementById("sim-pj-tenor").value, 3));
+        const monthly = parseNumberLoose(document.getElementById("sim-pj-monthly").value, 0);
+        const endDue = document.getElementById("sim-pj-due").value.trim() || "09 Mar 2027";
+        const addCash = document.getElementById("sim-pj-add-cash").checked;
+        if (principal <= 0 || monthly <= 0) return;
+
+        const totalPay = monthly * tenor;
+        const fee = Math.max(0, totalPay - principal);
+
+        appState.data.loan.pinjolLoans.push({
+          id: "pj_" + Date.now(),
+          date: "09 Des 2026",
+          principal,
+          tenor,
+          monthly,
+          totalPay,
+          fee,
+          remaining: totalPay,
+          endDue
+        });
+
+        if (addCash) {
+          appState.data.loan.cashOnHand += principal;
+          appState.data.wallets["SeaBank"] = appState.data.loan.cashOnHand;
+        }
+
+        recalculateDynamicProjection();
+        markSimDirty(`Tambah pinjol pokok ${formatRp(principal)}`);
+        closeDrawer();
+        renderAll();
+        showToast("Pinjol Ditambahkan", `Kontrak ${tenor} bln (${formatRp(monthly)}/bln) masuk jadwal.`, "gold");
+      });
+    }
+
+    function simulateTutupBuku() {
+      const pSum = computePersonalSummary();
+      const surplus = Math.max(0, pSum.remainingBudget);
+      if (surplus <= 0) {
+        showToast("Info Tutup Buku", "Sisa anggaran bulanan Rp 0, tidak ada rollover ke ShopeePay.", "gold");
+        return;
+      }
+      appState.data.wallets["ShopeePay"] = (appState.data.wallets["ShopeePay"] || 0) + surplus;
+      appState.data.tutupBukuRollover = (appState.data.tutupBukuRollover || 0) + surplus;
+      appState.data.tutupBukuHistory.unshift({
+        period: formatActivePeriodLabel(new Date()),
+        amount: surplus
+      });
+      markSimDirty(`Simulasi Tutup Buku (+${formatRp(surplus)} → ShopeePay)`);
+      renderAll();
+      openSpecialMenu("summary-share");
+      showToast("Simulasi Tutup Buku", `Sisa ${formatRp(surplus)} ditambahkan ke ShopeePay. Dana Kesenangan tetap aman di SeaBank.`, "sage");
+    }
+
+    // ==================== 4 MENU BAWAH ====================
+
+    function openSpecialMenu(menuKey) {
+      if (menuKey === "sisa-kategori") {
+        const p = appState.data.personal;
+        const pSum = computePersonalSummary();
+        const hasTxLogs = Array.isArray(p.recentLogs) && p.recentLogs.length > 0;
+        const activeSpentByCat = new Map();
+        if (hasTxLogs) {
+          p.recentLogs
+            .filter(tx => isDateInActivePeriod(tx.meta))
+            .forEach(tx => {
+              const key = normalizeCategoryKey(tx.cat);
+              activeSpentByCat.set(key, (activeSpentByCat.get(key) || 0) + Math.abs(Number(tx.amount) || 0));
+            });
+        }
+        const cats = p.categories
+          .map(c => ({
+            ...c,
+            spent: hasTxLogs
+              ? (activeSpentByCat.get(normalizeCategoryKey(c.name)) || 0)
+              : (Number(c.spent) || 0)
+          }))
+          .sort((a, b) => (b.budget - b.spent) - (a.budget - a.spent));
+        openDrawer("Sisa per Kategori (Read-Only) & Simulasi Tutup Buku", `
+          <div class="space-y-2">
+            <div class="mini-card rounded-xl p-2.5 flex items-center justify-between gap-2 border border-sage/30">
+              <div>
+                <p class="text-[10px] text-slate-300">Sisa Anggaran: <strong class="text-sage">${formatRp(pSum.remainingBudget)}</strong></p>
+                <p class="text-[9px] text-slate-400">Simulasikan rollover sisa bulanan ke ShopeePay</p>
+              </div>
+              <button type="button" id="btn-sim-tutup-buku" class="px-2.5 py-1.5 rounded-lg bg-sageDeep hover:bg-sage text-white font-bold text-[10px] shrink-0 transition">
+                Simulasi Tutup Buku
+              </button>
+            </div>
+
+            <div class="space-y-1.5 max-h-52 overflow-y-auto scroll-slim pr-1 tabular-nums">
+              ${cats.map(c => {
+                const rem = c.budget - c.spent;
+                return `
+                  <div class="mini-card rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+                    <div class="min-w-0">
+                      <p class="font-bold text-white truncate">${c.name}</p>
+                      <p class="text-[10px] text-slate-400">Anggaran ${formatRp(c.budget)} &bull; Terpakai ${formatRp(c.spent)}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <span class="text-[9px] text-sage block font-semibold">Sisa</span>
+                      <span class="font-extrabold ${rem < 0 ? "text-coral" : "text-white"}">${formatRp(rem)}</span>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `);
+        document.getElementById("btn-sim-tutup-buku")?.addEventListener("click", simulateTutupBuku);
+        return;
+      }
+
+      if (menuKey === "due-radar") {
+        const active = getActiveUnpaidMembers();
+        const pinjols = getActivePinjolLoans();
+        openDrawer("Jatuh Tempo Member & Pinjol (Interaktif)", `
+          <div class="space-y-2.5 max-h-64 overflow-y-auto scroll-slim pr-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold text-champagne uppercase">Member Aktif (${active.length})</span>
+              <button type="button" id="drawer-btn-add-mem" class="px-2 py-1 rounded-lg bg-sageDeep hover:bg-sage text-white font-bold text-[10px]">
+                + Member (12%)
+              </button>
+            </div>
+
+            ${active.length === 0
+              ? `<p class="text-slate-400 text-[11px] py-1">Tidak ada tagihan member yang belum lunas.</p>`
+              : active.map(m => {
+                const rem = m.sisa !== undefined ? Number(m.sisa) : Math.max(0, Number(m.bill || 0) - Number(m.paid || 0));
+                return `
+                  <div class="mini-card rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px] tabular-nums">
+                    <div class="min-w-0">
+                      <span class="font-bold text-white">${m.name}</span>
+                      <span class="text-slate-400 text-[10px] block">Tempo ${m.due}</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="font-bold text-champagne">${formatRp(rem)}</span>
+                      <button type="button" data-drawer-pay-mem="${m.id}" class="px-2 py-1 rounded bg-sage/20 text-sage font-bold text-[10px]">Bayar</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")
+            }
+
+            <div class="pt-1.5 border-t border-white/10 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[10px] font-bold text-coral uppercase">Pinjol Aktif (${pinjols.length} kontrak)</p>
+                <button type="button" id="drawer-btn-add-pj" class="px-2 py-1 rounded-lg bg-coral/20 border border-coral/40 text-coral font-bold text-[10px]">
+                  + Pinjol
+                </button>
+              </div>
+              ${pinjols.length === 0
+                ? `<p class="text-slate-400 text-[10px]">Semua kontrak pinjol sudah lunas.</p>`
+                : pinjols.map(pj => `
+                  <div class="mini-card rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 text-[10px] tabular-nums">
+                    <div>
+                      <span class="text-white font-semibold block">Pokok ${formatRp(pj.principal)} (${formatRp(pj.monthly)}/bln)</span>
+                      <span class="text-slate-400">Sisa ${formatRp(pj.remaining)} &bull; s/d ${pj.endDue}</span>
+                    </div>
+                    <button type="button" data-drawer-pay-pj="${pj.id}" class="px-2 py-1 rounded bg-coral/20 text-coral font-bold text-[10px] shrink-0">Bayar 1x</button>
+                  </div>
+                `).join("")
+              }
+            </div>
+          </div>
+        `);
+
+        document.getElementById("drawer-btn-add-mem")?.addEventListener("click", openAddMemberDrawer);
+        document.getElementById("drawer-btn-add-pj")?.addEventListener("click", openAddPinjolDrawer);
+        document.querySelectorAll("[data-drawer-pay-mem]").forEach(btn => {
+          btn.addEventListener("click", () => openPayMemberDrawer(Number(btn.getAttribute("data-drawer-pay-mem"))));
+        });
+        document.querySelectorAll("[data-drawer-pay-pj]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            paySinglePinjolCycle(btn.getAttribute("data-drawer-pay-pj"));
+            openSpecialMenu("due-radar");
+          });
+        });
+        return;
+      }
+
+      if (menuKey === "proyeksi-view") {
+        const proj = appState.data.loan.projection || [];
+        openDrawer("Proyeksi Saldo Bulanan (Otomatis)", `
+          <div class="space-y-1.5 max-h-56 overflow-y-auto scroll-slim pr-1 text-[10px] tabular-nums">
+            ${proj.map(row => {
+              const isSafe = /aman/i.test(row.status);
+              return `
+                <div class="mini-card rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
+                  <div>
+                    <p class="font-bold text-white">${row.month}</p>
+                    <p class="text-slate-400">Masuk ${formatRp(row.in)} &bull; Keluar ${formatRp(row.out)}</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="font-extrabold text-white">Sisa ${formatRp(row.end)}</p>
+                    <span class="text-[9px] font-semibold ${isSafe ? "text-sage" : "text-coral"}">${row.status}</span>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `);
+        return;
+      }
+
+      if (menuKey === "summary-share") {
+        const pSum = computePersonalSummary();
+        const lSum = computeLoanSummary();
+        const l = appState.data.loan;
+        const w = appState.data.wallets;
+        const walletOrder = ["BRI", "ShopeePay", "SeaBank", "Bank Jago"];
+
+        const summaryText = [
+          `[Keuangan_Pintasan_v4 | ${formatActivePeriodLabel(new Date())}]`,
+          `Sisa Anggaran: ${formatRp(pSum.remainingBudget)} (Anggaran ${formatRp(pSum.effectiveBudget)} | Terpakai ${formatRp(pSum.totalSpent)})`,
+          `[4 Dompet Utama]`,
+          `BRI: ${formatRp(w["BRI"])} | ShopeePay: ${formatRp(w["ShopeePay"])} | SeaBank: ${formatRp(w["SeaBank"])} | Bank Jago: ${formatRp(w["Bank Jago"])}`,
+          `[Pjmn fix]`,
+          `Kas di Tangan (SeaBank): ${formatRp(l.cashOnHand)} | Sisa Piutang Member: ${formatRp(lSum.remainingReceivable)} (${lSum.activeMembers.length} aktif)`,
+          `Sisa Pinjol: ${formatRp(lSum.activePinjolTotal)} | Kas Bisa Diputar: ${formatRp(lSum.freeCashAfterInstallment)} | Dana Kesenangan: ${formatRp(l.netProfit)}`
+        ].join("\n");
+
+        openDrawer("Ringkasan 4 Dompet & Reset Simulasi", `
+          <div class="space-y-2.5">
+            <div class="grid grid-cols-2 gap-1.5 tabular-nums">
+              ${walletOrder.map(name => `
+                <div class="mini-card rounded-xl px-2.5 py-2 flex items-center justify-between gap-1">
+                  <span class="text-[11px] font-bold text-white">${name}</span>
+                  <span class="text-[11px] font-extrabold ${name === "SeaBank" ? "text-champagne" : "text-sage"}">${formatRp(w[name] || 0)}</span>
+                </div>
+              `).join("")}
+            </div>
+
+            <pre id="summary-text-box" class="mini-card rounded-xl p-2.5 text-[10px] text-slate-200 whitespace-pre-wrap font-mono leading-relaxed">${summaryText}</pre>
+
+            <div class="flex gap-2">
+              <button type="button" id="btn-copy-summary" class="flex-1 py-2 rounded-xl bg-sageDeep hover:bg-sage text-white font-bold text-[11px] transition">
+                Salin Ringkasan
+              </button>
+              <button type="button" id="btn-drawer-refresh" class="px-3 py-2 rounded-xl bg-coral/20 hover:bg-coral/35 border border-coral/40 text-coral font-bold text-[11px] transition">
+                Reset Simulasi
+              </button>
+            </div>
+          </div>
+        `);
+
+        document.getElementById("btn-copy-summary")?.addEventListener("click", copySummaryText);
+        document.getElementById("btn-drawer-refresh")?.addEventListener("click", () => {
+          syncFromSheets({ silent: false, forceFallbackReset: true });
+        });
+      }
+    }
+
+    function copySummaryText() {
+      const el = document.getElementById("summary-text-box");
+      if (!el) return;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      try {
+        document.execCommand("copy");
+        showToast("Tersalin", "Ringkasan 4 Dompet, Keuangan_Pintasan_v4 & Pjmn fix disalin.", "sage");
+      } catch (_) {
+        showToast("Info", "Silakan blok dan salin teks ringkasan secara manual.", "gold");
+      }
+      sel.removeAllRanges();
+    }
+
+    function bindEvents() {
+      document.getElementById("btn-eye")?.addEventListener("click", toggleHideAmounts);
+      document.getElementById("btn-sync-config")?.addEventListener("click", openSyncConfigDrawer);
+      document.getElementById("btn-open-source-link")?.addEventListener("click", openSyncConfigDrawer);
+      document.getElementById("btn-reset-sync")?.addEventListener("click", handleRefreshClick);
+      document.getElementById("pill-personal")?.addEventListener("click", () => switchWallet("personal"));
+      document.getElementById("pill-loan")?.addEventListener("click", () => switchWallet("loan"));
+      document.getElementById("btn-close-drawer")?.addEventListener("click", closeDrawer);
+
+      document.getElementById("btn-open-wallet-sim")?.addEventListener("click", openWalletSimDrawer);
+      document.getElementById("btn-add-member-open")?.addEventListener("click", openAddMemberDrawer);
+      document.getElementById("btn-add-pinjol-open")?.addEventListener("click", openAddPinjolDrawer);
+
+      document.querySelectorAll(".nav-special-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const menuKey = btn.getAttribute("data-menu");
+          if (menuKey) openSpecialMenu(menuKey);
+        });
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      bindEvents();
+      if (hasAnyConfiguredUrl() && appState.sync.lastSource === "live") {
+        const badge = document.getElementById("sim-badge");
+        badge.textContent = "Live Sheet";
+        badge.className = "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage/15 text-sage border border-sage/30 shrink-0";
+      }
+      renderAll();
+      updateSyncStatusIndicator();
+      if (appState.sync.autoSyncOnOpen && hasAnyConfiguredUrl()) {
+        syncFromSheets({ silent: true, forceFallbackReset: false });
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (
+        document.visibilityState === "visible" &&
+        appState.sync.autoSyncOnOpen &&
+        hasAnyConfiguredUrl() &&
+        !appState.hasSimChanges
+      ) {
+        syncFromSheets({ silent: true, forceFallbackReset: false });
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      if (appState.sync.autoSyncOnOpen && hasAnyConfiguredUrl() && !appState.hasSimChanges) {
+        syncFromSheets({ silent: true, forceFallbackReset: false });
+      }
+    });
+
+    setInterval(() => {
+      if (
+        document.visibilityState === "visible" &&
+        appState.sync.autoSyncOnOpen &&
+        hasAnyConfiguredUrl() &&
+        !appState.isSyncing &&
+        !appState.hasSimChanges
+      ) {
+        syncFromSheets({ silent: true, forceFallbackReset: false });
+      }
+    }, 30000);
+  </script>
+</body>
+</html>
